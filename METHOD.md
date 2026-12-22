@@ -6,6 +6,11 @@ warning. It is a rough heuristic, not a forecast and not a proven bound: real
 floods can arrive sooner or later than shown. Do not use it for safety
 decisions.
 
+**Rule frozen at** commit `f606d577930b2e6dc21773ae7b157c229b1604ec`,
+2026-12-22T15:58:56-06:00, before any model code or baked rain existed. Any
+later change to the rule or the test gets a new commit and a visible note on
+the site.
+
 ## What was known when the rule was chosen
 
 Read this before trusting any comparison below.
