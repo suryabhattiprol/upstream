@@ -56,15 +56,46 @@
         </div>
       </section>
 
-      <section class="section" id="replay">
+      <section class="section replay" id="replay">
         <h2>Replay July 4, 2025</h2>
-        <p class="lede">Watch the radar rain fall on the upper Guadalupe, the model carry it downstream, and the river gauge answer.</p>
-        <div id="replay-root"></div>
+        <p class="lede">Radar rain falls on the upper Guadalupe, the model carries it downstream, and the river gauge answers.</p>
+        <div class="controls">
+          <div class="picks" role="group" aria-label="Gauge to replay">
+            <button type="button" data-replay="hunt" aria-pressed="true">Hunt</button>
+            <button type="button" data-replay="kerrville" aria-pressed="false">Kerrville</button>
+            <button type="button" data-replay="comfort" aria-pressed="false">Comfort</button>
+          </div>
+          <button type="button" id="play" class="play" disabled>Replay July 4, 2025</button>
+          <label class="scrub">Time
+            <input type="range" id="scrub" min="0" max="1980" step="5" value="1980" disabled />
+          </label>
+          <output id="clock"></output>
+        </div>
+        <p class="outcome" id="outcome" aria-live="polite">Loading the radar rain.</p>
+        <div class="replay-grid">
+          <figure class="rainmap">
+            <figcaption id="rain-caption">Radar rain</figcaption>
+            <canvas id="rain-canvas" role="img" aria-label="Radar rain over the basin, hour by hour"></canvas>
+            <ul class="rainkey" id="rain-key" aria-label="Rain in one hour, mm"></ul>
+          </figure>
+          <div class="charts">
+            <div id="chart"></div>
+            <p class="note">
+              The middle graph shows when the model thinks rain water arrives, not how much the river carries,
+              so compare the timing of peaks and not their heights. Dashed parts of the flow line are values
+              USGS marks as estimated. Rain after 08:00 on July 4 is not included.
+            </p>
+            <details>
+              <summary>Show these numbers as a table</summary>
+              <div class="scroll hours" id="hours"></div>
+            </details>
+          </div>
+        </div>
       </section>
 
       <section class="section" id="test">
         <h2>The test</h2>
-        <div id="test-root"></div>
+        {{testSection}}
       </section>
 
       <section class="section" id="for">

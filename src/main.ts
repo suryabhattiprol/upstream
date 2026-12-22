@@ -3,6 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { createMap } from './map/basemap.ts';
 import { startExplore } from './map/explore.ts';
+import { startReplay } from './replay/replay.ts';
 
 try {
   const map = createMap('mapcanvas');
@@ -14,3 +15,5 @@ try {
   document.getElementById('readout')!.textContent =
     'The map could not start: this browser has WebGL turned off. The test results below still work.';
 }
+
+startReplay();
