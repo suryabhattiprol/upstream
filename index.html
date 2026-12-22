@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upstream: when rain upstream gets to you</title>
+    <meta name="description" content="An open experiment in flood timing from free public data. Tested once, and it ran slow. Not for safety decisions." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23be9ce2'/%3E%3Ccircle cx='16' cy='18' r='10' fill='%23824db8'/%3E%3Ccircle cx='16' cy='21' r='5' fill='%232a0a4a'/%3E%3C/svg%3E" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#map">Skip to the map</a>
+    <header class="masthead">
+      <a class="wordmark" href="#top">Upstream</a>
+      <nav aria-label="Sections">
+        <a href="#replay">July 4 replay</a>
+        <a href="#test">The test</a>
+        <a href="#for">Who it is for</a>
+        <a href="#method">Method</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="intro">
+        <h1>
+          <span>Other tools show where your water comes from.</span>
+          <span>Upstream estimates when it gets to you.</span>
+        </h1>
+        <p class="verdict" id="verdict">
+          <strong>Tested once, and it failed the test we set beforehand.</strong>
+          On the July 4, 2025 Guadalupe River flood it put the peak arrival at Hunt within
+          {{huntLateMinutes}} minutes, but between gauges it ran {{slowLow}} to {{slowHigh}}% slow.
+          Modelled times can be hours late. Do not use them for safety decisions.
+          <a href="#test">See the test</a>
+        </p>
+      </section>
+
+      <section class="workbench" id="map" aria-label="Travel time map">
+        <div class="picker">
+          <p id="picker-hint">Pick a gauge, or click near any creek in the Texas Gulf river basins.</p>
+          <div class="picks" role="group" aria-label="Gauges stored with the site">
+            <button type="button" data-demo="hunt" aria-pressed="true">Hunt</button>
+            <button type="button" data-demo="kerrville" aria-pressed="false">Kerrville</button>
+            <button type="button" data-demo="comfort" aria-pressed="false">Comfort</button>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="mapwrap">
+            <div id="mapcanvas" aria-describedby="picker-hint"></div>
+            <div class="status" id="status" role="status" hidden></div>
+            <div class="tip" id="tip" hidden></div>
+          </div>
+          <aside class="readout" id="readout" aria-live="polite">
+            <p>Loading the Hunt basin.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="replay">
+        <h2>Replay July 4, 2025</h2>
+        <p class="lede">Watch the radar rain fall on the upper Guadalupe, the model carry it downstream, and the river gauge answer.</p>
+        <div id="replay-root"></div>
+      </section>
+
+      <section class="section" id="test">
+        <h2>The test</h2>
+        <div id="test-root"></div>
+      </section>
+
+      <section class="section" id="for">
+        <h2>Who it is for</h2>
+        <p class="lede">Planning, done ahead of time.</p>
+        <p>
+          A camp director comparing sites, a canyoneer reading a drainage before committing to it,
+          someone choosing where a campground goes. The map shows which parts of a basin are near
+          in time and which are far, so you can see how much of the country upstream deserves your attention.
+        </p>
+        <p>
+          Because it ran slow in its one test, treat the times as a rough way to compare one place with
+          another, not as a clock. That comparison has not been tested either.
+        </p>
+        <p>
+          <strong>It would not by itself have saved lives.</strong> It issues no warning, no water level
+          and no forecast. Warnings come from the
+          <a href="https://www.weather.gov/safety/flood">National Weather Service</a>.
+        </p>
+      </section>
+
+      <section class="section" id="others">
+        <h2>Tools that already exist</h2>
+        <dl class="tools">
+          <div>
+            <dt><a href="https://streamstats.usgs.gov/">USGS StreamStats</a></dt>
+            <dd>
+              Draws the basin above a point and estimates flow statistics. Its beta
+              <a href="https://www.usgs.gov/streamstats/time-travel-beta-application">Time of Travel tool</a>
+              times a spill moving downstream, using a flow you supply. Upstream times rain spread over a whole basin.
+            </dd>
+          </div>
+          <div>
+            <dt><a href="https://github.com/mislavkos/drainage">drainage</a></dt>
+            <dd>
+              Built for canyon trips: the basin above a tapped point, a 48 hour rain forecast and active
+              National Weather Service alerts. Upstream has no forecast and no alerts. It adds a rough
+              travel time for each part of the basin.
+            </dd>
+          </div>
+          <div>
+            <dt><a href="https://water.noaa.gov/about/nwm">NOAA National Water Model</a></dt>
+            <dd>
+              The national streamflow forecast, with both flow and timing, run every hour. It is a real
+              forecast. Upstream is not one and does not replace it.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" id="method">
+        <h2>Method and limits</h2>
+        <p>
+          Rain on each square of about 1 km goes to the nearest river line, then downstream at a speed
+          set by that reach's slope and the area draining into it: Manning's equation at an estimated
+          bankfull depth, times 5/3. Depth and roughness come from published values.
+        </p>
+        <p>
+          The model leaves out water soaking into the ground, the time to get from a hillside into a
+          channel, reservoirs, and the way a flood wave spreads and speeds up as it deepens.
+        </p>
+        <p>
+          The speed rule was committed to git as <code>{{commit}}</code> before the model was first run,
+          and nothing has been changed since the result. <a href="method.html">Read the full method</a>.
+        </p>
+        <p class="credits">
+          Data: NHDPlusV2 river network (USGS and EPA); basins and flowlines from the USGS NLDI;
+          radar rain from NOAA MRMS (NOAA Open Data on AWS); river flow from the USGS Water Data API;
+          Hunt, Kerrville and Comfort peak times also from
+          <a href="https://doi.org/10.5194/nhess-26-4753-2026">Baruah et al. (2026), NHESS</a> (CC BY 4.0).
+          Map: OpenStreetMap contributors, via OpenFreeMap and OpenMapTiles. Type: Overpass and Source Serif 4 (SIL OFL).
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>An open experiment in flood timing from free data. Timing only. Not for safety decisions.</p>
+    </footer>
+  </body>
+</html>
