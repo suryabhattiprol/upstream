@@ -1,0 +1,11 @@
+.auton/
+node_modules/
+dist/
+.venv/
+__pycache__/
+.DS_Store
+*.log
+*.grib2*
+*.7z
+*.DBF
+*.dbf

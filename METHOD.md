@@ -1,0 +1,106 @@
+# Method
+
+Upstream estimates **when** rain that has already fallen reaches a point on a
+river. It is timing only. It gives no flow volume, no water level and no
+warning. It is a rough heuristic, not a forecast and not a proven bound: real
+floods can arrive sooner or later than shown. Do not use it for safety
+decisions.
+
+## What was known when the rule was chosen
+
+Read this before trusting any comparison below.
+
+- The first rule considered was NHDPlusV2 mean annual velocity times 5/3.
+- During planning it was checked against gauge peak times and was 3 to 4 times
+  too slow.
+- The Manning rule below was chosen **after** seeing that failure. The observed
+  peak times at Hunt, Kerrville and Comfort were known at that point.
+- Planning also did a rough hand estimate (depth about 1.5 m, slope about
+  0.002, giving about 2.8 m/s) that suggested a Manning rule was plausible.
+  That is exposure to the answer too.
+- The Manning rule's parameters come from published values. They were fixed and
+  committed to git before the model was first run. No parameter, roughness value
+  or coefficient is changed after that run to improve the fit.
+- Bieger et al. also publish an Interior Plains division equation and a national
+  one. Both give deeper channels, so faster speeds. The Great Plains province
+  equation is used because it is the smallest region in the paper that contains
+  the Edwards Plateau. No alternative was run.
+
+This is therefore not a blind test. The 5/3 baseline stays on the site next to
+the Manning rule.
+
+## Data
+
+- River network, channel slope, drainage area, reach length and mean annual
+  velocity: NHDPlusV2, vector processing unit 12 (Texas Gulf), files
+  `elevslope.dbf`, `PlusFlowlineVAA.dbf` and `EROM_MA0001.DBF`.
+- Basin outlines and upstream flowlines: USGS NLDI.
+- Rain: NOAA MRMS MultiSensor QPE, 1 hour, Pass 2 (NOAA Open Data on AWS),
+  15 frames ending 2025-07-03 23:00 UTC through 2025-07-04 13:00 UTC
+  (July 3 18:00 to July 4 08:00 CDT). Later rain is not included.
+- Gauge series: USGS Water Data API, gauges 08165500 (Hunt), 08166200
+  (Kerrville) and 08167000 (Comfort). The Hunt series around the flood is a
+  post-event reconstruction, not a direct measurement.
+
+## Speed rules
+
+Both live in `pipeline/rule.py`.
+
+**Headline rule (Manning at bankfull depth)**
+
+    depth (m)      d = 0.32 * DA^0.150          DA = total drainage area, km2
+    velocity (m/s) v = (1/n) * d^(2/3) * S^(1/2)   n = 0.035, S >= 0.0005
+    wave speed     c = 5/3 * v
+
+- Depth: Bieger, Rathjens, Allen and Arnold (2015), "Development and
+  Evaluation of Bankfull Hydraulic Geometry Relationships for the
+  Physiographic Regions of the United States", JAWRA 51(3):842-858,
+  doi:10.1111/jawr.12282. Supplement 1, Great Plains province. The paper
+  reports 76 sites and R2 = 0.25 for this equation, so it is a weak fit.
+- n: Chow (1959), "Open-Channel Hydraulics", main channel "clean, straight,
+  full, no rifts or deep pools, but more stones and weeds", normal value, as
+  reproduced in the HEC-RAS 6.6 Hydraulic Reference Manual, Table 3-1.
+- Depth is used in place of hydraulic radius (wide channel approximation).
+- c = 5/3 v is the kinematic wave celerity of a wide Manning channel (Chow,
+  Maidment and Mays, "Applied Hydrology", 1988, chapter 9).
+- S is the NHDPlusV2 `SLOPE` field, floored at 0.0005.
+
+**Baseline**
+
+    c = 5/3 * V0001E * 0.3048        V0001E = mean annual velocity, ft/s
+
+**Missing values.** A reach with no velocity, slope or area takes the median of
+the nearest valid value upstream and downstream along the main path (counted as
+filled).
+
+## Arrival model
+
+Fixed before the first run, together with the rules.
+
+1. Travel time from a point on a flowline to the outlet is the rest of that
+   reach plus every reach below it, each as length divided by wave speed.
+2. Each rain cell (0.01 degree) whose centre is inside the basin takes the
+   travel time of the nearest flowline point. Time to get from the hillside
+   into a channel is ignored.
+3. Each hourly rain frame falls evenly over the hour ending at its timestamp.
+   The arrival curve is the sum of all cell rain volumes, each delayed by its
+   travel time, on a 1 minute grid. No losses, no storage, no spreading of the
+   flood wave.
+4. The predicted peak time is the first minute at which that curve is highest.
+
+## The test (gate 3)
+
+Fixed before the first run.
+
+- **Hunt peak:** predicted arrival peak within 3 hours of 05:05 CDT July 4
+  (Hunt peak time in the NHESS paper). The USGS series time, 05:10, is also
+  shown.
+- **Gauge to gauge:** wave travel time along the main stem from one gauge to
+  the next, compared with the difference between the USGS series peak times
+  (Hunt to Kerrville 1 h 20 min, Kerrville to Comfort 4 h 15 min). Pass means
+  both reaches within 30 percent. The paper's times give 1 h 40 min and
+  4 h 15 min and are also shown.
+- The differences between predicted arrival curve peaks are shown as extra
+  information and are not part of the pass rule.
+
+If the test fails, it is reported as failed. Nothing is tuned.
