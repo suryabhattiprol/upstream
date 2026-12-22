@@ -114,3 +114,33 @@ Fixed before the first run.
   information and are not part of the pass rule.
 
 If the test fails, it is reported as failed. Nothing is tuned.
+
+## Result (first run, 2026-12-22, code commit `93e954b`)
+
+**The test failed.** The Hunt peak passed and the gauge-to-gauge part did not.
+Nothing was changed after the run.
+
+| Check | Observed | Manning rule | 5/3 baseline |
+|---|---|---|---|
+| Hunt peak (CDT, July 4) | 05:05 paper, 05:10 USGS | 05:36, pass | 12:39, fail |
+| Hunt to Kerrville (16.9 km) | 1.33 h USGS, 1.67 h paper | 2.93 h, +120% vs USGS | 7.48 h, +461% |
+| Kerrville to Comfort (38.6 km) | 4.25 h | 6.54 h, +54% | 14.73 h, +246% |
+
+- **The Manning rule runs slow on the river.** It can show water arriving much
+  later than it really did. Never read a travel time here as "the soonest it
+  can arrive".
+- The Hunt peak matching does not show that the speeds are right: the predicted
+  peak time depends heavily on when the rain fell, and the speeds are too slow
+  between gauges.
+- One visible reason: 11 of 31 reaches from Hunt to Kerrville and 11 of 27 from
+  Kerrville to Comfort have a channel slope in NHDPlusV2 below the 0.0005
+  floor. They account for 46% and 39% of the rule's travel time.
+- A likely further reason, not tested: the flood was far deeper than a
+  bankfull channel, and the rule uses bankfull depth.
+- In this run the baseline took 3.5 to 5.6 times as long as observed.
+
+Data check: the share of flowlines with a raw NHDPlus velocity is 98.0% at
+Hunt, 93.5% at Kerrville and 90.4% at Comfort (target 95%; by river length
+98% or more). This affects the baseline only.
+
+Reproduce: `python3 pipeline/model.py --report`.
