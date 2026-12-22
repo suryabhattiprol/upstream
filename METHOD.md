@@ -42,7 +42,9 @@ the Manning rule.
 - Basin outlines and upstream flowlines: USGS NLDI.
 - Rain: NOAA MRMS MultiSensor QPE, 1 hour, Pass 2 (NOAA Open Data on AWS),
   15 frames ending 2025-07-03 23:00 UTC through 2025-07-04 13:00 UTC
-  (July 3 18:00 to July 4 08:00 CDT). Later rain is not included.
+  (July 3 18:00 to July 4 08:00 CDT). Later rain is not included. Taking the
+  timestamp as the end of the hour is the usual convention; the files state
+  only a valid time.
 - Gauge series: USGS Water Data API, gauges 08165500 (Hunt), 08166200
   (Kerrville) and 08167000 (Comfort). The Hunt series around the flood is a
   post-event reconstruction, not a direct measurement.
@@ -76,7 +78,8 @@ Both live in `pipeline/rule.py`.
 
 **Missing values.** A reach with no velocity, slope or area takes the median of
 the nearest valid value upstream and downstream along the main path (counted as
-filled).
+filled). Velocity is missing mostly where NHDPlus draws an "artificial path"
+through a pond or lake. It affects the baseline only.
 
 ## Arrival model
 
@@ -85,13 +88,15 @@ Fixed before the first run, together with the rules.
 1. Travel time from a point on a flowline to the outlet is the rest of that
    reach plus every reach below it, each as length divided by wave speed.
 2. Each rain cell (0.01 degree) whose centre is inside the basin takes the
-   travel time of the nearest flowline point. Time to get from the hillside
-   into a channel is ignored.
+   travel time of the nearest flowline point (points at most 100 m apart).
+   Time to get from the hillside into a channel is ignored.
 3. Each hourly rain frame falls evenly over the hour ending at its timestamp.
    The arrival curve is the sum of all cell rain volumes, each delayed by its
    travel time, on a 1 minute grid. No losses, no storage, no spreading of the
    flood wave.
 4. The predicted peak time is the first minute at which that curve is highest.
+
+A gauge's position along its reach comes from its NLDI measure.
 
 ## The test (gate 3)
 
