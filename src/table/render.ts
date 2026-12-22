@@ -40,11 +40,12 @@ const RULE_NAMES = { rule: 'Frozen rule', baseline: 'Simpler first rule' } as co
 const title = (key: string) => key[0].toUpperCase() + key.slice(1);
 /** "2025-07-04T05:36" becomes "Jul 4, 05:36". Times are already CDT. */
 const when = (iso: string) => `Jul ${Number(iso.slice(8, 10))}, ${iso.slice(11, 16)}`;
-/** Rounds halves to even, as Python does, so the page agrees with METHOD.md. */
-function percent(share: number): string {
-  const value = share * 100;
-  let whole = Math.round(value);
-  if (whole - value === 0.5 && whole % 2 !== 0) whole -= 1;
+/**
+ * Model hours against reference hours. Worked out from the hours, not from the
+ * already rounded error fields in results.json, so it is rounded only once.
+ */
+function percent(model: number, reference: number): string {
+  const whole = Math.round((model / reference - 1) * 100);
   return `${whole >= 0 ? '+' : ''}${whole}%`;
 }
 const word = (passed: boolean) => (passed ? 'passed' : 'failed');
@@ -80,8 +81,8 @@ export function testSection(results: Results, gauges: Gauges): string {
       row('Published paper peaks apart', per('paper', (r) => `${r.paper_hours.toFixed(2)} h`)),
       ...(['rule', 'baseline'] as const).flatMap((rule) => [
         row(`${RULE_NAMES[rule]}, modelled`, per(`hours.${rule}`, (r) => `${r.rules[rule].predicted_hours.toFixed(2)} h`), rule),
-        row('off from USGS', per(`err_usgs.${rule}`, (r) => percent(r.rules[rule].error_vs_usgs)), 'off'),
-        row('off from paper', per(`err_paper.${rule}`, (r) => percent(r.rules[rule].error_vs_paper)), 'off'),
+        row('off from USGS', per(`err_usgs.${rule}`, (r) => percent(r.rules[rule].predicted_hours, r.usgs_hours)), 'off'),
+        row('off from paper', per(`err_paper.${rule}`, (r) => percent(r.rules[rule].predicted_hours, r.paper_hours)), 'off'),
       ]),
     ],
   );
@@ -119,7 +120,7 @@ ${peaks}
 <p>Only the Hunt peak and the two gauge to gauge times were part of the test. The other peak times are shown so nothing is hidden.</p>
 <ul>
   <li><strong>This was not a blind test.</strong> The frozen rule was chosen after a simpler one, mean annual river
-  velocity times 5/3, ran 3 to 4 times too slow against these same peak times.</li>
+  velocity times 5/3, ran 3 to 4 times too slow in a planning check against these same peak times.</li>
   <li><strong>The Hunt series around the flood is a USGS post-event reconstruction</strong> from high-water marks,
   not a direct measurement.</li>
   <li>The Hunt peak matching does not show the speeds are right. It depends heavily on when the rain fell.</li>

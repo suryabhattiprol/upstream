@@ -262,7 +262,8 @@ def report(results):
               f"{r['usgs_hours']} h, paper {r['paper_hours']} h")
         for rule, v in r["rules"].items():
             print(f"    {rule:8} {v['predicted_hours']} h ({v['mean_speed_ms']} m/s), "
-                  f"vs USGS {v['error_vs_usgs']:+.0%}, vs paper {v['error_vs_paper']:+.0%}, "
+                  f"vs USGS {v['predicted_hours'] / r['usgs_hours'] - 1:+.0%}, "
+                  f"vs paper {v['predicted_hours'] / r['paper_hours'] - 1:+.0%}, "
                   f"curve peak difference {v['curve_peak_difference_hours']} h")
     for rule, g in results["gate3"].items():
         print(f"GATE 3 {rule:8} Hunt peak {g['hunt_predicted_peak_cdt']} "

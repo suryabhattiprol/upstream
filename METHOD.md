@@ -18,8 +18,8 @@ Read this before trusting any comparison below.
 - The first rule considered was NHDPlusV2 mean annual velocity times 5/3.
 - During planning it was checked against gauge peak times and was 3 to 4 times
   too slow.
-- The Manning rule below was chosen **after** seeing that failure. The observed
-  peak times at Hunt, Kerrville and Comfort were known at that point.
+- The Manning rule below was chosen **after** seeing that failure. The USGS and
+  paper peak times at Hunt, Kerrville and Comfort were known at that point.
 - Planning also did a rough hand estimate (depth about 1.5 m, slope about
   0.002, giving about 2.8 m/s) that suggested a Manning rule was plausible.
   That is exposure to the answer too.
@@ -118,13 +118,13 @@ If the test fails, it is reported as failed. Nothing is tuned.
 ## Result (first run, 2026-12-22, code commit `93e954b`)
 
 **The test failed.** The Hunt peak passed and the gauge-to-gauge part did not.
-Nothing was changed after the run.
+Neither the rule nor the test was changed after the run.
 
-| Check | Observed | Manning rule | 5/3 baseline |
+| Check | USGS / paper | Manning rule | 5/3 baseline |
 |---|---|---|---|
 | Hunt peak (CDT, July 4) | 05:05 paper, 05:10 USGS | 05:36, pass | 12:39, fail |
 | Hunt to Kerrville (16.9 km) | 1.33 h USGS, 1.67 h paper | 2.93 h, +120% vs USGS | 7.48 h, +461% |
-| Kerrville to Comfort (38.6 km) | 4.25 h | 6.54 h, +54% | 14.73 h, +246% |
+| Kerrville to Comfort (38.6 km) | 4.25 h | 6.54 h, +54% | 14.73 h, +247% |
 
 - **The Manning rule runs slow on the river.** It can show water arriving much
   later than it really did. Never read a travel time here as "the soonest it
@@ -137,7 +137,41 @@ Nothing was changed after the run.
   floor. They account for 46% and 39% of the rule's travel time.
 - A likely further reason, not tested: the flood was far deeper than a
   bankfull channel, and the rule uses bankfull depth.
-- In this run the baseline took 3.5 to 5.6 times as long as observed.
+- In this run the baseline took 3.5 to 5.6 times as long as the USGS series
+  times.
+
+## Notes added after the first run (2026-12-22)
+
+Nothing here changes the rule, its parameters, the test or `results.json`.
+
+**Wording and rounding corrections**
+
+- An earlier version headed the reference column of the result table as if every
+  time in it had been measured, and used the same word in two other places. The
+  Hunt time comes from a post-event reconstruction, so those places now say
+  "USGS / paper" or "USGS series".
+- The 5/3 baseline from Kerrville to Comfort was printed as +246%. It is
+  14.728 h against 4.25 h, which is +246.5%, so +247%. The old figure came from
+  rounding an already rounded number. `model.py` changed only in the line that
+  prints this.
+
+**What USGS marks on the peak points used here**
+
+- Hunt, 05:10 CDT: the point is flagged `DAYUNKNOWN, REVISED`, and the USGS
+  annual peak file gives the day of this peak as unknown or not exact. The points
+  around it are flagged `ESTIMATED`.
+- Kerrville, 06:30 CDT: the peak point itself is flagged `REVISED`, not
+  estimated. The points just before and after it are flagged `ESTIMATED`.
+- Comfort, 10:45 CDT: flagged `REVISED`, not estimated.
+
+**Zero hour squares**
+
+- A rain square inside the basin outline whose nearest river point is below the
+  gauge, on the gauge's own reach, is counted as 0 h. There are 3 such squares at
+  Kerrville (of 1,180) and 5 at Comfort (of 2,041), none at Hunt. So the
+  "earliest" 0.0 h in `results.json` is a side effect of the method, not an
+  arrival time. Their rain also enters the arrival curve with no delay. The site
+  does not show 0 h as an arrival time.
 
 Data check: the share of flowlines with a raw NHDPlus velocity is 98.0% at
 Hunt, 93.5% at Kerrville and 90.4% at Comfort (target 95%; by river length

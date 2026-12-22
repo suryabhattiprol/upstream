@@ -231,7 +231,7 @@ export function startReplay(): void {
       const model = new Date(story.startMs + story.modelPeak * 60_000 - 5 * 3600_000).toISOString().slice(0, 16);
       outcome.textContent =
         `${gauge.name}: the modelled arrival peaks at ${clock(story, story.modelPeak)}, ` +
-        `the USGS series at ${clock(story, story.usgsPeak)}. The model is ${lateness(model, gauge.usgs_peak_cdt)}.`;
+        `the USGS series at ${clock(story, story.usgsPeak)}. Against the USGS series the model is ${lateness(model, gauge.usgs_peak_cdt)}.`;
       play.disabled = scrub.disabled = false;
       layout();
       hourTable(byId('hours'), story);

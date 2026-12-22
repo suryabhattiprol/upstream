@@ -30,6 +30,16 @@ const element = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', class
   return node;
 };
 
+/**
+ * Squares below the point on its own river segment are counted as 0 h by the
+ * model (see METHOD.md), so 0 is not shown as an arrival time.
+ */
+function hoverText(hours: number, target: string): string {
+  if (hours === 0) return `Beside or just below ${target}: not timed`;
+  const time = hours < 0.1 ? 'Under 0.1 h' : `${hours.toFixed(1)} h`;
+  return `${time} from here to ${target} (modelled)`;
+}
+
 export async function startExplore(map: MapLibreMap): Promise<void> {
   const readout = document.getElementById('readout')!;
   const status = document.getElementById('status')!;
@@ -134,11 +144,13 @@ export async function startExplore(map: MapLibreMap): Promise<void> {
     const title = element('h2', view.title);
     const headline = element('p', '', 'headline');
     headline.append(
-      'Half of this basin is within ', element('strong', `${times.median.toFixed(1)} h`),
-      ` of ${view.target}. The farthest ground is `, element('strong', `${times.slowest.toFixed(1)} h`), ' away.',
+      'The model puts half of this basin within ', element('strong', `${times.median.toFixed(1)} h`),
+      ` of ${view.target}, and the farthest ground `, element('strong', `${times.slowest.toFixed(1)} h`), ' away.',
     );
+    const { slowLow, slowHigh } = readout.dataset;
     const caveat = element('p',
-      'Modelled travel time, not measured. In the one test, river travel times came out 54 to 120% too long.',
+      'Modelled, not measured, and not time you can count on. In the one test real water travelled faster ' +
+      `than this: modelled river travel times were ${slowLow} to ${slowHigh}% too long.`,
       'caveat');
 
     const table = element('table', '', 'bands');
@@ -214,12 +226,14 @@ export async function startExplore(map: MapLibreMap): Promise<void> {
       say('Finding the river segment under your click.');
       const [table, comid] = await Promise.all([loadTable(), reachAt(lon, lat, signal)]);
       if (stale()) return;
-      if (comid === null) return refuse('USGS has no river segment at that spot. It covers the United States only.');
+      if (comid === null) return refuse('USGS has no river catchment at that spot, for example open water or outside the United States. Click on land near a creek.');
       if (!table.has(comid)) {
         return refuse('That spot is outside the Texas Gulf river basins, the only region this site has speeds for.');
       }
       if (table.upstreamCount(comid, MAX_REACHES) > MAX_REACHES) {
-        return refuse('That river drains too large an area to draw here. Click near a creek or a smaller river.');
+        return refuse(
+          `That river is too big to draw here: more than ${MAX_REACHES.toLocaleString('en-US')} river segments ` +
+          'drain into it, too many to load in a browser. Click a creek or a smaller river instead.');
       }
       say('Loading the river network upstream from USGS.');
       const [lines, polygon] = await Promise.all([upstreamLines(comid, signal), basinOf(comid, signal)]);
@@ -258,7 +272,7 @@ export async function startExplore(map: MapLibreMap): Promise<void> {
     const hit = current && map.queryRenderedFeatures(event.point, { layers: ['cells'] })[0];
     tip.hidden = !hit;
     if (!hit) return;
-    tip.textContent = `${Number(hit.properties.hours).toFixed(1)} h from here to ${current!.target} (modelled)`;
+    tip.textContent = hoverText(Number(hit.properties.hours), current!.target);
     const width = map.getContainer().clientWidth;
     tip.style.left = `${Math.max(4, Math.min(event.point.x + 12, width - tip.offsetWidth - 4))}px`;
     tip.style.top = `${Math.max(4, event.point.y - 40)}px`;
