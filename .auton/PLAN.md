@@ -2,6 +2,29 @@
 
 Deadline Dec 24, 2026, 11:45 PM EST. About 2 days including polish. The previous plan is in `.auton/PLAN-v1.md`.
 
+## Amendments (Dec 22, 9 PM CST). These override anything below that disagrees.
+
+The independent check failed the plan on three points. Fixes:
+
+1. Leakage. Folds are by river (HUC 8). For each fold, training and soonest-margin calibration drop every
+   reach that shares a gauge or any NHDPlus flowline with a test reach, whatever its HUC 8. A script asserts
+   the training and test gauge sets and flowline sets are disjoint in every fold.
+2. Safety score. Fitting may use clean floods only. Scoring uses every detected upstream flood with downstream
+   data. Go / no-go gate: share of floods beating "soonest" among all floods where the downstream half-rise came
+   after the upstream half-rise (only floods where upstream water cannot be the cause are left out). The share
+   over ALL detected floods, nothing left out, is also written to results.json and shown on the site.
+3. Shipped computation. Speed is a per-flowline function; time = sum of length / speed along the path. The test
+   calls that same function on the held-out gauge pairs' paths (Python), and step 4 checks TypeScript against it.
+   Model: speed = exp(a) * drainage_area^b * slope^c, fit by least squares on log reach time, compared with one
+   constant speed. LightGBM is dropped (it cannot be fit through the path sum on a sample this small).
+
+Also: the targets were set after the probe had seen some 2022 to 2024 floods on 7 reaches (METHOD.md must say
+so). A gauged reach needs at least 8 clean fit floods, else it is treated as ungauged. "Soonest" is never called
+a guarantee or a safe time, and the nearest band says rain at your spot arrives almost at once. Download is daily
+values first, then 15 minute data only in windows around detected floods (not full records).
+Floods = daily mean peaks above max(500 cfs, 98th percentile of daily flow), at least 10 days apart.
+Execution runs directly in the main thread to save usage.
+
 ## The request, as given
 
 1. "make it so it actually fixes the problem. get rid of the ai slop look with all the useless text. stylize it, make it easily usable and accessible"
