@@ -92,4 +92,8 @@ Results are reported as they come out. Nothing is retuned on the test years.
 
 ## Changes after the freeze
 
-None yet.
+- December 22, after the first measuring pass and before any model was fitted or
+  scored: some gauges only report low flows (they top out near 500 cubic feet per
+  second while their neighbours read over 200,000). A gauge whose highest daily
+  flow is below its drainage area in km2 (read as cfs) and below twice its 99.9th
+  percentile is now skipped, and the pair runs to the next gauge.

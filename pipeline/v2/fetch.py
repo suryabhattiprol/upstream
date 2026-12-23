@@ -7,6 +7,7 @@ Every stage caches its output, so the script can be run again after a stop.
 """
 
 import gzip
+import hashlib
 import json
 import os
 import sys
@@ -153,6 +154,13 @@ def network(data):
     return reach
 
 
+def low_flow_only(series, area_km2):
+    """True for a gauge that stops reporting when the river gets high."""
+    values = np.array([v for _, v in series])
+    top = float(values.max())
+    return top < area_km2 and top < 2 * float(np.quantile(values, 0.999))
+
+
 def pairs(work, reach, rows, links, flows):
     """Each gauge with the next usable gauge downstream of it."""
     gauges, on_comid = {}, {}
@@ -162,6 +170,8 @@ def pairs(work, reach, rows, links, flows):
         if comid not in reach or len(flows.get(row["site"], [])) < 1000 or link.get("measure") is None:
             continue
         r = reach[comid]
+        if low_flow_only(flows[row["site"]], r["area"]):
+            continue
         frac = (float(link["measure"]) - r["from"]) / ((r["to"] - r["from"]) or 1)
         gauges[row["site"]] = dict(row, comid=comid, frac=min(1.0, max(0.0, frac)), area=r["area"])
         on_comid.setdefault(comid, []).append(row["site"])
@@ -250,7 +260,7 @@ def fetch_iv(work, requests):
 
     def one(item):
         start, end, ids = item
-        path = os.path.join(folder, f"{start}_{end}_{ids[0]}_{len(ids)}.npz")
+        path = os.path.join(folder, f"{start}_{end}_{hashlib.sha1(''.join(ids).encode()).hexdigest()[:12]}.npz")
         if not os.path.exists(path):
             body = get(f"{NWIS}/iv/?format=rdb&sites={','.join(ids)}&startDT={start}&endDT={end}"
                        "&parameterCd=00060")
