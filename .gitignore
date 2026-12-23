@@ -1,4 +1,3 @@
-.auton/
 node_modules/
 dist/
 .venv/
@@ -9,3 +8,4 @@ __pycache__/
 *.7z
 *.DBF
 *.dbf
+.auton/PLAN-v1.md
