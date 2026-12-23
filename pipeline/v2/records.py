@@ -108,7 +108,7 @@ def record(pair, seg, sites, series, flows):
     return {
         "up": pair["up"], "down": pair["down"], "miles": round(path_km(pair["path"], seg) * MILES, 1),
         "path": layout(pair, seg, sites)[0],
-        "quarter": round(at_least(lags, 0.25), 2), "half": round(at_least(lags, 0.5), 2),
+        "quickest": round(lags[0], 2), "quarter": round(at_least(lags, 0.25), 2), "half": round(at_least(lags, 0.5), 2),
         "floods": len(good), "first": min(e["day"] for e in good)[:4], "last": max(e["day"] for e in good)[:4],
         "early": sum(e["first"] < lags[0] for e in arrived), "arrived": len(arrived),
         "july2025": round(storm[0], 2) if storm else None,

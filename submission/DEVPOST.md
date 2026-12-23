@@ -47,7 +47,7 @@ The site is static: Vite, TypeScript and MapLibre GL.
   rain, and stretches through flood control dams that are dry most of the year.
   We added screens and dropped more than a quarter of the records.
 - **Rain between gauges.** The river at the lower gauge often rises before
-  anything from upstream arrives. The app shows how often.
+  the quickest flood from upstream would have arrived. The app shows how often.
 
 ## Accomplishments
 

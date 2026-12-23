@@ -21,9 +21,13 @@ const miles = (m: number) => `${m < 10 ? m.toFixed(1) : Math.round(m)} mi`;
 
 const floods = (r: Flood) => {
   const count = `${r.floods} floods, ${r.first} to ${r.last}.`;
-  return r.july2025 === null ? count : `${count} July 4, 2025 took ${duration(r.july2025)}.`;
+  return r.july2025 === null ? count : `${count} July 4, 2025 took ${duration(r.july2025, true)}.`;
 };
-const halfText = (r: Flood) => `Half took ${duration(r.half)} or less.`;
+/** A quickest time under half the 1-in-4 time is more likely local rain than river water. */
+const halfText = (r: Flood) => {
+  const half = `Half took ${duration(r.half)} or less.`;
+  return r.quickest >= r.quarter / 2 ? `${half} The quickest took ${duration(r.quickest, true)}.` : half;
+};
 
 /** One stretch: the quicker floods and the middle one, on a marked post. */
 function row(record: Flood, title: string, detail: string): HTMLLIElement {

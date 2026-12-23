@@ -113,8 +113,10 @@ Results are reported as they come out. Nothing is retuned on the test years.
     it that shares a gauge.
   - A gauge that cannot be placed on the river line within 500 m is left out.
   - A stretch needs at least 5 floods after these screens.
-  - The app shows the time that at least 1 flood in 4 matched, and the time at
-    least half matched, never the single fastest flood.
+  - The headline is the time that at least 1 flood in 4 matched, not the single
+    fastest flood. Below it are the time at least half matched and, when it is at
+    least half the 1-in-4 time, the quickest flood. A time shorter than that is
+    more likely rain nearer by than water from upstream, so it is not shown.
   - "Rose sooner" counts floods where the lower gauge passed its halfway level
     before the quickest flood from upstream arrived, leaving out floods where the
     river there was already high.

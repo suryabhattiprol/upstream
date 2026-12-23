@@ -13,6 +13,7 @@ export interface Flood {
   miles: number;
   /** [river segment, miles from the upper gauge to the segment's top, segment miles] */
   path: [number, number, number][];
+  quickest: number; // hours: the single shortest
   quarter: number; // hours: at least 1 flood in 4 took this long or less
   half: number; // hours: at least half did
   floods: number;
@@ -64,11 +65,14 @@ export function past(data: Data, comid: number, share: number): Passing[] {
   return out.sort((a, b) => a.record.miles - b.record.miles || a.above - b.above);
 }
 
-/** "40 min", "2 h", "3 h 15 min". Rounds up, so "this long or less" stays true. */
-export function duration(hours: number): string {
+/**
+ * "40 min", "2 h", "3 h 15 min". Rounds up, so "this long or less" stays true.
+ * Pass `single` for one recorded flood, which rounds to the nearest step.
+ */
+export function duration(hours: number, single = false): string {
   const minutes = hours * 60;
   const step = minutes < 180 ? 5 : minutes < 600 ? 15 : 60;
-  const rounded = Math.max(5, Math.ceil((minutes - 1) / step) * step);
+  const rounded = Math.max(5, (single ? Math.round(minutes / step) : Math.ceil((minutes - 1) / step)) * step);
   const h = Math.floor(rounded / 60);
   const m = rounded % 60;
   return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
