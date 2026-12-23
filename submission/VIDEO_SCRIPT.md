@@ -1,22 +1,25 @@
-# Upstream demo video script (about 80 seconds)
+# Upstream demo video (60 seconds)
 
-Screen capture of the site at desktop width with a voice-over. No footage or
-pictures of flood damage.
+Vox-style explainer with screen captures of the live site and a July 4, 2025
+gauge chart drawn from USGS readings. The voice is an AI voice (Kokoro, run
+locally). The "check my location" shot uses an example point near Comfort, not a
+real person's position.
 
-| Time | On screen | Narration |
-|---|---|---|
-| 0:00 to 0:10 | First screen with live gauge colours. | "If it rains upstream, the sky above you tells you nothing. The river gauges do. Upstream reads them for you." |
-| 0:10 to 0:28 | Search "guadalupe comfort". | "At Comfort, Texas, this is what the gauges above read right now. One flood in four from Kerrville got here within 4 hours 30. Half within 5 hours 45." |
-| 0:28 to 0:42 | Press "Play" under the map. | "Press play and watch a quick flood come down the river, hour by hour." |
-| 0:42 to 0:54 | Open "Gauges and details". | "On July 4, 2025 it took 3 hours 45. And the catch: in 5 of 14 floods Comfort rose first, often from rain closer in." |
-| 0:54 to 1:02 | Press "Check my location". | "Or check your own spot, with any National Weather Service warning for it." |
-| 1:02 to 1:16 | "How this works", results table. | "We tried to predict travel times and tested that against rules set beforehand. It missed, so the app predicts nothing." |
-| 1:16 to 1:22 | Footer. | "It is not a warning service. Keep emergency alerts on." |
-
-## Recording notes
-
-- Build and serve first: `npm run build`, then `npm run preview`.
-- The first screen and the verdict show whatever the gauges read that day. Say
-  what is on screen; never stage a flood.
-- "Check my location" shows your own position. Search a public place instead if
-  you do not want that on video.
+| Time | Narration |
+|---|---|
+| 0:00 | July 4, 2025. 6:30 in the morning. |
+| 0:04 | At Kerrville, Texas, the Guadalupe River gauge reads 34 feet. |
+| 0:08 | 24 miles downstream, at Comfort, it still reads 3. |
+| 0:13 | Three hours later, Comfort reads 25. |
+| 0:16 | The river beside you can look calm while water is on its way. |
+| 0:21 | The gauges upstream already know. Upstream reads them for you. |
+| 0:25 | Search a river or a town. |
+| 0:27 | You get one plain answer, from live gauges and weather warnings. |
+| 0:31 | 1 flood in 4 got here from Kerrville within 4 and a half hours. |
+| 0:35 | Press play, and watch a quick past flood move down the river. |
+| 0:39 | Or check your own location. |
+| 0:42 | But rain close to you can flood you much sooner. |
+| 0:44 | Predicting a time for every spot failed its test. |
+| 0:48 | So the app predicts nothing. Its times come only from recorded floods. |
+| 0:52 | It is not a warning service. |
+| 0:55 | Upstream. Is flood water coming down your river? |
