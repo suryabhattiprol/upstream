@@ -2,6 +2,8 @@
 
 Is flood water coming down your river?
 
+**Live:** https://upstream-ecru.vercel.app
+
 Press **Check my location** on a Texas river. Upstream shows:
 
 - what the river gauges above you read right now (rising, high, above flood level);

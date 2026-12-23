@@ -1,7 +1,6 @@
-# Upstream (submission draft, FRONTIER//26, SHIP track)
+# Upstream (FRONTIER//26, SHIP track)
 
-Not yet submitted. Links marked TODO need the public repository, the deployed
-site and the video.
+The text of the Devpost entry.
 
 ## Tagline
 
@@ -17,9 +16,10 @@ years.
 ## What it does
 
 - Press **Check my location**, search a name, or tap the map.
-- See what the gauges above you read right now, and any National Weather Service
-  flood warning for that point.
-- See how long a quick and a typical past flood took to get to you.
+- Get a plain answer: a flood warning, flooding or a rise upstream, or no rise
+  right now, from live gauge readings and National Weather Service alerts.
+- See how long a quick and a typical past flood took to get to you, with the
+  gauge readings and flood history one tap away.
 - Drag an hour slider, or press Play, and watch a quick past flood move down the
   river.
 - Where it cannot check, or has no record, it says so.
@@ -40,19 +40,18 @@ Weather Service flood heights that NOAA publishes.
 
 ## Challenges
 
-- **Predicting did not work.** We wanted to give a time for any point. A first
-  speed formula ran far too slow. We then learned speeds from measured floods,
+- **Predicting did not work.** I wanted to give a time for any point. A first
+  speed formula ran far too slow. I then learned speeds from measured floods,
   with the test committed before measuring. Stretches with history were off by
   27% in the typical case and water beat the "soonest" time 15% of the time.
   Elsewhere it was 61% and 20%. Both missed, so the app makes no prediction.
 - **Some gauges only report low water.** Two just below Hunt and Kerrville read
   a few hundred cubic feet per second while their neighbours read over 200,000.
-- **False records.** An independent review found times that were really local
+- **False records.** A review by separate AI agents found times that were really local
   rain, and stretches through flood control dams that are dry most of the year.
-  We added screens and dropped more than a quarter of the records.
+  I added screens and dropped more than a quarter of the records.
 - **Rain between gauges.** The river at the lower gauge often rises before
   the quickest flood from upstream would have arrived. The app shows how often.
-
 - **A slow data service.** The older USGS live service sometimes took a minute to
   answer. The newer one answers for all 116 gauges in about a second.
 
@@ -83,7 +82,7 @@ More regions, and testing with people who plan outings beside rivers.
 
 ## Built with
 
-TypeScript, Vite, MapLibre GL JS, Python, NumPy, marked.
+TypeScript, Vite, MapLibre GL JS, Python, NumPy, marked, Vercel.
 
 ## Third-party data
 
@@ -105,6 +104,5 @@ listed above.
 
 ## Links
 
-- Live site: TODO
-- Source code: TODO
-- Demo video: TODO
+- Live site: https://upstream-ecru.vercel.app
+- Source code: https://github.com/suryabhattiprol/upstream
