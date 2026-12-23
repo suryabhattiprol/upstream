@@ -9,3 +9,5 @@ __pycache__/
 *.DBF
 *.dbf
 .auton/PLAN-v1.md
+.vercel
+.env*
