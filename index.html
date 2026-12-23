@@ -15,7 +15,7 @@
         <h1>Upstream</h1>
         <p class="ask">When the river rose upstream before, how fast did it reach you?</p>
         <form id="search" role="search">
-          <label for="place">River or town</label>
+          <label for="place">Gauge name: a river, creek or town</label>
           <div class="row">
             <input id="place" type="search" list="places" placeholder="Guadalupe at Kerrville" autocomplete="off" />
             <datalist id="places"></datalist>
@@ -29,7 +29,7 @@
       <section class="mapwrap" aria-label="Map">
         <div id="map" aria-describedby="maphelp"></div>
         <div id="crosshair" aria-hidden="true"></div>
-        <p id="maphelp">Blue rivers have flood records. Tap one, or a gauge dot. Keyboard: arrow keys move, Enter picks the centre.</p>
+        <p id="maphelp">Blue rivers have flood records. Tap one, or a gauge dot.<span class="keys"> Keyboard: arrow keys move, Enter picks the centre.</span></p>
       </section>
 
       <section id="answer" class="answer" aria-live="polite" tabindex="-1">

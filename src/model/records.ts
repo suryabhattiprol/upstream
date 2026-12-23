@@ -11,10 +11,10 @@ export interface Flood {
   up: string;
   down: string;
   miles: number;
-  /** [river segment, miles from the upper gauge to where the segment starts] */
-  path: [number, number][];
-  fast: number; // hours
-  mid: number;
+  /** [river segment, miles from the upper gauge to the segment's top, segment miles] */
+  path: [number, number, number][];
+  quarter: number; // hours: at least 1 flood in 4 took this long or less
+  half: number; // hours: at least half did
   floods: number;
   first: string;
   last: string;
@@ -48,21 +48,27 @@ export interface Passing {
   below: number; // miles from the spot down to the lower gauge
 }
 
-/** Records whose water runs through a river segment, shortest stretch first. */
-export function past(data: Data, comid: number): Passing[] {
+/**
+ * Records whose water runs through a spot, shortest stretch first. `share` is how
+ * far down the river segment the spot is, 0 at its top.
+ */
+export function past(data: Data, comid: number, share: number): Passing[] {
   const out: Passing[] = [];
   for (const record of data.records) {
     const hit = record.path.find(([c]) => c === comid);
-    if (hit) out.push({ record, above: hit[1], below: Math.max(0, record.miles - hit[1]) });
+    if (!hit) continue;
+    const above = hit[1] + share * hit[2];
+    const below = record.miles - above;
+    if (above > 0.05 && below > 0.05) out.push({ record, above, below });
   }
   return out.sort((a, b) => a.record.miles - b.record.miles || a.above - b.above);
 }
 
-/** "40 min", "2 h", "3 h 15 min". */
+/** "40 min", "2 h", "3 h 15 min". Rounds up, so "this long or less" stays true. */
 export function duration(hours: number): string {
   const minutes = hours * 60;
   const step = minutes < 180 ? 5 : minutes < 600 ? 15 : 60;
-  const rounded = Math.max(5, Math.round(minutes / step) * step);
+  const rounded = Math.max(5, Math.ceil((minutes - 1) / step) * step);
   const h = Math.floor(rounded / 60);
   const m = rounded % 60;
   return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;

@@ -18,8 +18,11 @@ function methodPage(): Plugin {
         const results = JSON.parse(read('pipeline/v2/out/results.json'));
         const method = marked.parse(read('METHOD.md')) as string;
         return html
-          .replace('<!--results-->', () => resultsHtml(results))
-          .replace('<!--method-->', () => method.replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>'));
+          .replace('<!--method-->', () => method
+            .replaceAll('<table>', '<div class="scroll"><table>')
+            .replaceAll('</table>', '</table></div>')
+            // The results sit right under the page's title.
+            .replace('</h1>', () => `</h1>${resultsHtml(results)}`));
       },
     },
   };

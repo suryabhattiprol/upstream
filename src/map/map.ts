@@ -9,7 +9,8 @@ import type { Gauge } from '../model/records.ts';
 
 setWorkerUrl(workerUrl);
 
-export type Stretches = FeatureCollection<LineString, { comid: number }>;
+/** a and b are the part of the river segment the line covers, 0 at its top. */
+export type Stretches = FeatureCollection<LineString, { comid: number; a: number; b: number }>;
 
 // The background is part of the style, so the rivers still draw if tiles fail.
 const style: StyleSpecification = {
@@ -42,7 +43,7 @@ export interface RiverMap {
 
 export interface Picks {
   gauge(id: string): void;
-  segment(comid: number, lon: number, lat: number): void;
+  river(lon: number, lat: number): void;
   nothing(lon: number, lat: number): void;
 }
 
@@ -101,8 +102,7 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
       map.queryRenderedFeatures([[point.x - r, point.y - r], [point.x + r, point.y + r]], { layers: [layer] })[0];
     const dot = near('dots', 10);
     if (dot) return picks.gauge(String(dot.properties.id));
-    const line = near('hit', 4);
-    if (line) return picks.segment(Number(line.properties.comid), lon, lat);
+    if (near('hit', 4)) return picks.river(lon, lat);
     picks.nothing(lon, lat);
   };
 
@@ -137,13 +137,21 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
   };
 }
 
-/** The measured segment closest to a point, if one is within about 2 km. */
-export function nearest(stretches: Stretches, lon: number, lat: number): number | null {
+export interface Hit {
+  comid: number;
+  share: number; // how far down the segment, 0 at its top
+}
+
+/** The point on a measured stretch closest to a position, if one is within `km`. */
+export function nearest(stretches: Stretches, lon: number, lat: number, km = 2): Hit | null {
   const xk = 111.32 * Math.cos((lat * Math.PI) / 180);
-  let best = 2;
-  let hit: number | null = null;
+  let best = km;
+  let hit: Hit | null = null;
   for (const f of stretches.features) {
     const c = f.geometry.coordinates;
+    const lengths = c.slice(1).map((p, i) => Math.hypot((p[0] - c[i][0]) * xk, (p[1] - c[i][1]) * 110.57));
+    const total = lengths.reduce((a, b) => a + b, 0) || 1;
+    let done = 0;
     for (let i = 1; i < c.length; i++) {
       const ax = (c[i - 1][0] - lon) * xk;
       const ay = (c[i - 1][1] - lat) * 110.57;
@@ -153,8 +161,10 @@ export function nearest(stretches: Stretches, lon: number, lat: number): number 
       const d = Math.hypot(ax + t * dx, ay + t * dy);
       if (d < best) {
         best = d;
-        hit = f.properties.comid;
+        const { comid, a, b } = f.properties;
+        hit = { comid, share: a + ((done + t * lengths[i - 1]) / total) * (b - a) };
       }
+      done += lengths[i - 1];
     }
   }
   return hit;

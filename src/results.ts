@@ -22,7 +22,7 @@ export function resultsHtml(results: any): string {
       ? '<p><strong>Both kinds of prediction missed the targets, so the app makes none.</strong> ' +
         'It shows only what past floods did between two gauges.</p>'
       : '') +
-    '<div class="scroll"><table><thead><tr><th></th><th scope="col">Measured stretches</th>' +
+    '<div class="scroll"><table><thead><tr><th scope="col">Result</th><th scope="col">Measured stretches</th>' +
     `<th scope="col">Estimated stretches</th></tr></thead><tbody>${body}</tbody></table></div>`
   );
 }

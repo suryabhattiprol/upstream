@@ -3,10 +3,10 @@
 When the river rose upstream before, how fast did it reach you?
 
 Pick a spot on a Texas river. Upstream shows how long past floods took to get
-there from the gauges above it: the fastest one on record, the middle one, how
-many floods that rests on, and how often the river at your end rose sooner
-because it rained closer in. Every time shown is one that two USGS gauges
-recorded.
+there from the gauges above it: the time at least 1 flood in 4 matched, the time
+half matched, how many floods that rests on, and how often the river at your end
+rose first, often because it rained closer in. Every time shown comes from
+records of two USGS gauges.
 
 **It is not a forecast or a warning.** It knows nothing about today's weather.
 Warnings come from the
@@ -14,11 +14,12 @@ Warnings come from the
 
 ## What it covers
 
-125 gauge to gauge records over 130 gauges on Texas rivers that drain to the
-Gulf, from 2007 to 2025. Stretches without two gauges and at least 5 clean floods
-get no time at all, and neither does anything above the top gauge or behind a
-large lake. Small headwater creeks, where flash floods can be worst, are mostly
-in that gap.
+94 gauge to gauge records over 117 gauges on Texas rivers that drain to the
+Gulf, from 2007 to 2025. Of those gauges, 69 have a time for water arriving from
+upstream; the other 48, Hunt on the Guadalupe among them, are the top of their
+record. Stretches without two gauges and at least 5 floods that hold up get no
+time, and neither do stretches through a large lake or past a reservoir gauge.
+Small headwater creeks, where flash floods can be worst, are mostly in that gap.
 
 ## Why it predicts nothing
 

@@ -101,11 +101,24 @@ Results are reported as they come out. Nothing is retuned on the test years.
   flow is below its drainage area in km2 (read as cfs) and below twice its 99.9th
   percentile is now skipped, and the pair runs to the next gauge.
 - December 22, after the single test run: both kinds of prediction missed their
-  targets (`pipeline/v2/out/results.json`). Following the rule for that case, the app
-  predicts nothing. It shows, for two gauges, the fastest, middle and slowest of
-  the clean floods from 2007 to 2025, where there are at least 5. July 4, 2025 is
-  one of those recorded floods.
-- "Fastest" is the fastest clean flood. Rain falling along the stretch can make a
-  flood look faster than water alone would travel, so it leans early.
-- For that display only, pairs also run between gauges that are not neighbours
-  (up to 250 km, same drainage area limit). They are not fitted or tested.
+  targets (`pipeline/v2/out/results.json`). Following the rule for that case, the
+  app predicts nothing. It shows recorded floods only.
+- December 23, after two independent reviews of the records found false entries.
+  These rules apply to what the app shows, not to the test:
+  - A flood counts only if every gauge in between also rose, after the upper one
+    and before the lower one.
+  - A stretch is dropped if it passes within 1 km of a USGS reservoir or lake
+    gauge. This catches flood control dams that are dry most of the year.
+  - A stretch is dropped if it claims to be quicker than a shorter stretch inside
+    it that shares a gauge.
+  - A stretch needs at least 5 floods after these screens.
+  - The app shows the time that at least 1 flood in 4 matched, and the time at
+    least half matched, never the single fastest flood.
+  - "Rose sooner" counts floods where the lower gauge passed its halfway level
+    before the quickest flood from upstream arrived, leaving out floods where the
+    river there was already high.
+  - July 4, 2025 is one of the recorded floods.
+- Pairs also run between gauges that are not neighbours (up to 250 km, same
+  drainage area limit) for this display. They are not fitted or tested.
+- Known limit: rain falling along a stretch can still make a flood look faster
+  than water alone would travel, and dams with no USGS gauge are not detected.

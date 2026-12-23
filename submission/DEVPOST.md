@@ -17,12 +17,12 @@ actually arrived. River gauges have recorded it for years.
 ## What it does
 
 - Pick a spot by name, by tapping the map, or with your location.
-- See how long the fastest recorded flood took to get there from each gauge
-  upstream, how long half of them took, and how many floods that rests on.
-- See how often the river at your end rose sooner because it rained closer in.
+- See the time at least 1 recorded flood in 4 needed to get there from each
+  gauge upstream, the time half needed, and how many floods that rests on.
+- See how often the river at your end rose first, often from rain closer in.
 - Where there is no record, it says so.
 
-125 gauge to gauge records over 130 gauges on Texas rivers that drain to the
+94 gauge to gauge records over 117 gauges on Texas rivers that drain to the
 Gulf, 2007 to 2025. It is not a forecast or a warning.
 
 ## How we built it
@@ -30,8 +30,9 @@ Gulf, 2007 to 2025. It is not a forecast or a warning.
 A Python pipeline downloads USGS 15 minute flow records around floods, pairs each
 gauge with gauges downstream along the NHDPlusV2 river network, and measures how
 long each flood's rise took to travel. Gauges that stop reporting when the river
-gets high are skipped, and pairs with a large lake between them are left out. The
-site is static: Vite, TypeScript and MapLibre GL.
+gets high are skipped. A flood counts only if every gauge in between rose in
+order, and stretches through a large lake or past a reservoir gauge are left out.
+The site is static: Vite, TypeScript and MapLibre GL.
 
 ## Challenges
 
@@ -42,6 +43,9 @@ site is static: Vite, TypeScript and MapLibre GL.
   Elsewhere it was 61% and 20%. Both missed, so the app makes no prediction.
 - **Some gauges only report low water.** Two just below Hunt and Kerrville read
   a few hundred cubic feet per second while their neighbours read over 200,000.
+- **False records.** An independent review found times that were really local
+  rain, and stretches through flood control dams that are dry most of the year.
+  We added screens and dropped about a quarter of the records.
 - **Rain between gauges.** The river at the lower gauge often rises before
   anything from upstream arrives. The app shows how often.
 
@@ -57,9 +61,9 @@ flood to the next. A single confident number would be wrong too often.
 
 ## Honest limits
 
-- Only stretches with two gauges and at least 5 clean floods. Nothing above the
+- Only stretches with two gauges and at least 5 floods that hold up. Nothing above the
   top gauge, which includes many small creeks where flash floods can be worst.
-- A past fastest time is not a limit. The next flood can be faster.
+- A past time is not a limit. The next flood can be faster.
 - Rain falling along a stretch can make a flood look faster than water alone.
 - Nobody outside the project has tested whether it helps anyone decide anything.
 
