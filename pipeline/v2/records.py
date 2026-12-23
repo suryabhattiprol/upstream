@@ -10,7 +10,7 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from math import ceil, cos, hypot, radians
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -103,7 +103,7 @@ def record(pair, seg, sites, series, flows):
     # A river already high when the upper flood began says nothing about what came first.
     arrived = [e for e in pair["events"] if e["arrived"] and e["first"] > -11.0]
     # July 4, 2025 is shown only where the upper gauge really flooded that week.
-    level = max(fetch.MIN_FLOW_CFS, float(np.quantile([v for _, v in flows[pair["up"]]], fetch.FLOW_QUANTILE)))
+    level = unusual_flow(flows[pair["up"]])
     storm = [e["lag"] for e in good if e["day"] == STORM_DAY and e["up_peak"] >= level]
     return {
         "up": pair["up"], "down": pair["down"], "miles": round(path_km(pair["path"], seg) * MILES, 1),
@@ -249,6 +249,48 @@ def place_gauges(candidates, sites, lines, seg):
     return lost
 
 
+def flood_stages(work, ids):
+    """National Weather Service flood heights, kept only where NOAA's observed height
+    agrees with the USGS gauge height, so both are on the same scale."""
+    path = os.path.join(work, "stages.json")
+    if os.path.exists(path):
+        cached = json.load(open(path))
+        if set(ids) <= cached.keys():
+            return cached
+    usgs = {}
+    for i in range(0, len(ids), 100):
+        body = fetch.get(f"{fetch.NWIS}/iv/?format=json&parameterCd=00065&period=P1D&sites={','.join(ids[i:i + 100])}")
+        if not body:
+            raise SystemExit("gauge height download failed; run again")
+        for series in json.loads(body)["value"]["timeSeries"]:
+            usgs[series["sourceInfo"]["siteCode"][0]["value"]] = [
+                (datetime.fromisoformat(v["dateTime"]), float(v["value"])) for v in series["values"][0]["value"]]
+    out = {}
+    for site in ids:
+        body = fetch.get(f"https://api.water.noaa.gov/nwps/v1/gauges/{site}")
+        info = json.loads(body) if body else {}
+        levels = (info.get("flood") or {}).get("categories") or {}
+        seen = (info.get("status") or {}).get("observed") or {}
+        out[site] = {}
+        if str(info.get("usgsId")) != site or seen.get("primaryUnit") != "ft" or not usgs.get(site):
+            continue
+        when = datetime.fromisoformat(seen["validTime"].replace("Z", "+00:00"))
+        near = min(usgs[site], key=lambda v: abs((v[0] - when).total_seconds()))
+        if abs(near[1] - seen["primary"]) > 0.3:
+            continue
+        for key, name in (("action", "action"), ("minor", "flood")):
+            stage = (levels.get(key) or {}).get("stage", -9999)
+            if stage > -999:
+                out[site][name] = stage
+    json.dump(out, open(path, "w"))
+    return out
+
+
+def unusual_flow(values):
+    """The same flow level that picked floods for the records."""
+    return max(fetch.MIN_FLOW_CFS, float(np.quantile([v for _, v in values], fetch.FLOW_QUANTILE)))
+
+
 def thin(points, tolerance=0.0003):
     """Douglas and Peucker line simplification."""
     if len(points) < 3:
@@ -292,8 +334,9 @@ def main():
           "after in-between gauges", len(held), "after consistency", len(used))
     by_key = {(p["up"], p["down"]): p for p in pairs}
     ids = sorted({s for r in used for s in (r["up"], r["down"])})
+    stages = flood_stages(work, ids)
     gauges = [{"id": s, "name": pretty(sites[s]["name"]), "lat": round(sites[s]["lat"], 5),
-               "lon": round(sites[s]["lon"], 5)} for s in ids]
+               "lon": round(sites[s]["lon"], 5), "high": round(unusual_flow(flows[s])), **stages[s]} for s in ids]
     with open(os.path.join(common.OUT, "records.json"), "w") as handle:
         json.dump({"gauges": gauges, "records": used}, handle, separators=(",", ":"))
     with open(os.path.join(common.OUT, "stretches.geojson"), "w") as handle:

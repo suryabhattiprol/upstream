@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Upstream: how fast past floods reached your spot</title>
-    <meta name="description" content="Pick a spot on a Texas river and see how fast past floods got there from upstream, as river gauges recorded them." />
+    <title>Upstream: is flood water coming down your river?</title>
+    <meta name="description" content="Live Texas river gauges near you, National Weather Service flood warnings, and how long past floods took to arrive from upstream." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' width='12' height='32' fill='%23f2c200'/%3E%3Cpath d='M10 5h7M10 11h4M10 17h7M10 23h4M10 29h7' stroke='%2310222b' stroke-width='2.5'/%3E%3C/svg%3E" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -12,33 +12,49 @@
     <a class="skip" href="#answer">Skip to the answer</a>
     <main class="app">
       <header class="find">
-        <h1>Upstream</h1>
-        <p class="ask">When the river rose upstream before, how fast did it reach you?</p>
+        <p class="brand">Upstream</p>
+        <h1>Is flood water coming down your river?</h1>
+        <button type="button" id="locate">Check my location</button>
         <form id="search" role="search">
-          <label for="place">Gauge name: a river, creek or town</label>
+          <label for="place">Or search a river, creek or town</label>
           <div class="row">
-            <input id="place" type="search" list="places" placeholder="Guadalupe at Kerrville" autocomplete="off" />
+            <input id="place" type="search" list="places" placeholder="Guadalupe at Comfort" autocomplete="off" />
             <datalist id="places"></datalist>
-            <button type="submit">Show</button>
+            <button type="submit" class="quiet">Search</button>
           </div>
         </form>
-        <button type="button" id="locate" class="quiet">Use my location</button>
         <p id="status" role="status"></p>
       </header>
+
+      <section class="side">
+        <p id="announce" class="sr" role="status"></p>
+        <div id="answer" class="answer" tabindex="-1"></div>
+        <p id="checked" class="checked"></p>
+      </section>
 
       <section class="mapwrap" aria-label="Map">
         <div id="map" aria-describedby="maphelp"></div>
         <div id="crosshair" aria-hidden="true"></div>
-        <p id="maphelp">Blue rivers have flood records. Tap one, or a gauge dot.<span class="keys"> Keyboard: arrow keys move, Enter picks the centre.</span></p>
-      </section>
-
-      <section id="answer" class="answer" aria-live="polite" tabindex="-1">
-        <p class="empty">Search for a place, use your location, or tap the map. Covers parts of Texas rivers that drain to the Gulf.</p>
+        <div class="sim" role="group" aria-labelledby="simtitle">
+          <h2 id="simtitle">Watch a past flood move downstream</h2>
+          <p class="start"><label for="from">A rise starting at</label> <select id="from"></select></p>
+          <div class="row">
+            <button type="button" id="play">Play</button>
+            <input type="range" id="hour" min="0" max="1" step="0.25" value="0" aria-label="Hours after the rise starts" />
+          </div>
+          <p id="hourtext" class="hourtext"></p>
+          <p id="simnote"></p>
+          <p class="small">Red is the river the water had reached in quicker past floods. It is not a map of flooded land, and not a forecast.</p>
+        </div>
+        <p id="maphelp">
+          Tap a river or a dot. Dots: <span class="key flood"></span>above flood level <span class="key high"></span>high
+          <span class="key rising"></span>rising <span class="key"></span>steady<span class="keys">. Keyboard: arrow keys move the map, Enter picks the centre</span>.
+        </p>
       </section>
 
       <footer>
-        <p>Past floods, not a forecast or a warning. Heed <a href="https://www.weather.gov/safety/flood">National Weather Service</a> alerts.</p>
-        <p><a href="method.html">How this is measured</a></p>
+        <p>This is not a warning service. Turn on emergency alerts on your phone and follow the <a href="https://www.weather.gov/safety/flood">National Weather Service</a>.</p>
+        <p><a href="method.html">How this works</a></p>
       </footer>
     </main>
   </body>

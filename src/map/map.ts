@@ -1,11 +1,13 @@
 /** The map: every stretch with measured floods, and a dot for each gauge. */
 import {
   LngLatBounds, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl,
+  type GeoJSONSource,
   type StyleSpecification,
 } from 'maplibre-gl';
 import type { FeatureCollection, LineString } from 'geojson';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { Gauge } from '../model/records.ts';
+import type { State } from '../model/live.ts';
 
 setWorkerUrl(workerUrl);
 
@@ -39,6 +41,10 @@ export interface RiverMap {
   /** Highlight segments, mark the spot and bring both into view. */
   show(spot: { lon: number; lat: number }, segments: Set<number>): void;
   note(spot: { lon: number; lat: number }): void;
+  /** Colour the gauge dots by what they read now. */
+  live(states: Map<string, State>): void;
+  /** Paint the river the simulated water has reached. */
+  flow(reach: Map<number, [number, number]>): void;
 }
 
 export interface Picks {
@@ -68,27 +74,52 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
   let chosen = new Set<number>();
   let ready = false;
 
+  let states = new Map<string, State>();
+  let reach = new Map<number, [number, number]>();
+  const source = (id: string) => map.getSource(id) as GeoJSONSource;
+  const dots = (): FeatureCollection => ({
+    type: 'FeatureCollection',
+    features: gauges.map((g) => ({
+      type: 'Feature', properties: { id: g.id, state: states.get(g.id) ?? 'unknown' },
+      geometry: { type: 'Point', coordinates: [g.lon, g.lat] },
+    })),
+  });
+  const water = (): FeatureCollection => ({
+    type: 'FeatureCollection',
+    features: stretches.features.flatMap((f) => {
+      const span = reach.get(f.properties.comid);
+      if (!span) return [];
+      const { a, b } = f.properties;
+      const line = slice(f.geometry.coordinates, (span[0] - a) / (b - a), (span[1] - a) / (b - a));
+      return line.length > 1
+        ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: line } }]
+        : [];
+    }),
+  });
+
   const paint = () => {
-    if (ready) map.setFilter('chosen', ['in', ['get', 'comid'], ['literal', [...chosen]]]);
+    if (!ready) return;
+    map.setFilter('chosen', ['in', ['get', 'comid'], ['literal', [...chosen]]]);
+    source('gauges').setData(dots());
+    source('water').setData(water());
   };
 
   map.once('styledata', () => {
     map.addSource('stretches', { type: 'geojson', data: stretches });
-    map.addSource('gauges', {
-      type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: gauges.map((g) => ({
-          type: 'Feature', properties: { id: g.id }, geometry: { type: 'Point', coordinates: [g.lon, g.lat] },
-        })),
-      },
-    });
+    map.addSource('gauges', { type: 'geojson', data: dots() });
+    map.addSource('water', { type: 'geojson', data: water() });
     const round = { 'line-cap': 'round' as const, 'line-join': 'round' as const };
     map.addLayer({ id: 'rivers', type: 'line', source: 'stretches', layout: round, paint: { 'line-color': '#0b5c8a', 'line-width': 2.5 } }, 'places');
-    map.addLayer({ id: 'chosen', type: 'line', source: 'stretches', layout: round, filter: ['in', ['get', 'comid'], ['literal', []]], paint: { 'line-color': '#b83d02', 'line-width': 6 } }, 'places');
+    map.addLayer({ id: 'chosen', type: 'line', source: 'stretches', layout: round, filter: ['in', ['get', 'comid'], ['literal', []]], paint: { 'line-color': '#10222b', 'line-width': 5 } }, 'places');
+    map.addLayer({ id: 'halo', type: 'line', source: 'water', layout: round, paint: { 'line-color': '#e4572e', 'line-width': 16, 'line-opacity': 0.35 } }, 'places');
+    map.addLayer({ id: 'water-reached', type: 'line', source: 'water', layout: round, paint: { 'line-color': '#c8320a', 'line-width': 5 } }, 'places');
     map.addLayer({
       id: 'dots', type: 'circle', source: 'gauges',
-      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 7], 'circle-color': '#ffffff', 'circle-stroke-color': '#10222b', 'circle-stroke-width': 2 },
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3.5, 10, 8],
+        'circle-color': ['match', ['get', 'state'], 'flood', '#c8320a', 'high', '#e8710a', 'rising', '#f2c200', 'unknown', '#c3ced2', '#ffffff'],
+        'circle-stroke-color': '#10222b', 'circle-stroke-width': 2,
+      },
     });
     ready = true;
     paint();
@@ -120,6 +151,14 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
 
   return {
     note: mark,
+    live(next) {
+      states = next;
+      paint();
+    },
+    flow(next) {
+      reach = next;
+      if (ready) source('water').setData(water());
+    },
     show(spot, segments) {
       mark(spot);
       chosen = segments;
@@ -132,6 +171,31 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
       map.fitBounds(bounds, { padding: 56, maxZoom: 11, duration: still.matches ? 0 : 600 });
     },
   };
+}
+
+/** The part of a line between two fractions of its length. */
+export function slice(points: number[][], low: number, high: number): number[][] {
+  low = Math.max(0, low);
+  high = Math.min(1, high);
+  if (high <= low) return [];
+  const xk = Math.cos((points[0][1] * Math.PI) / 180);
+  const lengths = points.slice(1).map((p, i) => Math.hypot((p[0] - points[i][0]) * xk, p[1] - points[i][1]));
+  const total = lengths.reduce((x, y) => x + y, 0) || 1;
+  const out: number[][] = [];
+  let done = 0;
+  lengths.forEach((length, i) => {
+    const from = Math.max(0, (low * total - done) / (length || 1));
+    const to = Math.min(1, (high * total - done) / (length || 1));
+    if (to >= from) {
+      for (const t of [from, to]) {
+        const p = [0, 1].map((k) => points[i][k] + t * (points[i + 1][k] - points[i][k]));
+        const last = out[out.length - 1];
+        if (!last || last[0] !== p[0] || last[1] !== p[1]) out.push(p);
+      }
+    }
+    done += length;
+  });
+  return out;
 }
 
 export interface Hit {

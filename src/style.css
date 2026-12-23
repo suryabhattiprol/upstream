@@ -55,18 +55,30 @@ p {
   grid-template-areas: 'find' 'map' 'answer' 'foot';
 }
 
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.app {
+  display: grid;
+  grid-template-areas: 'find' 'side' 'map' 'foot';
+}
+
 .find {
   grid-area: find;
   padding: 1rem 1.25rem 1.25rem;
   background: var(--ink);
   color: #fff;
 }
-.find h1 {
-  font-size: 1rem;
+.brand {
   font-weight: 800;
   color: var(--post);
 }
-.ask {
+.find h1 {
   font-size: 1.65rem;
   font-weight: 800;
   line-height: 1.15;
@@ -81,14 +93,16 @@ label {
 .row {
   display: flex;
   gap: 0.5rem;
+  align-items: center;
 }
 input,
-button {
+button,
+select {
   font: inherit;
   min-height: 2.9rem;
   border-radius: 4px;
 }
-input {
+input[type='search'] {
   flex: 1;
   min-width: 0;
   border: 2px solid #fff;
@@ -104,8 +118,13 @@ button {
   padding: 0 1.1rem;
   cursor: pointer;
 }
+#locate {
+  width: 100%;
+  min-height: 3.4rem;
+  font-size: 1.25rem;
+  margin-bottom: 0.9rem;
+}
 button.quiet {
-  margin-top: 0.6rem;
   background: transparent;
   color: #fff;
   border-color: #7e97a3;
@@ -120,23 +139,171 @@ button.quiet {
   padding-left: 0.6rem;
 }
 
+.side {
+  grid-area: side;
+}
+.answer {
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+.answer h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--soft);
+  margin-bottom: 0.4rem;
+}
+.answer h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 1.4rem 0 0.5rem;
+}
+.lead {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 0.6rem;
+}
+
+.verdict {
+  padding: 0.9rem 1rem;
+  border-radius: 6px;
+}
+.verdict .big {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 0.35rem;
+}
+.verdict.danger {
+  background: #a62a08;
+  color: #fff;
+}
+.verdict.warn {
+  background: var(--post);
+}
+.verdict.unknown {
+  background: #dbe3e6;
+}
+.verdict.calm {
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+.alerts {
+  margin: 0.75rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.box {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+.box span {
+  display: block;
+  font-size: 0.9rem;
+}
+.box strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+button.show {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-color: var(--ink);
+}
+.near {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--post);
+  font-weight: 600;
+}
+.detail,
+.checked {
+  font-size: 0.85rem;
+  color: var(--soft);
+}
+.checked {
+  padding: 0 1.25rem 1rem;
+}
+
+.gauges {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.gauge {
+  border-left: 10px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0 0.5rem 0.75rem;
+}
+.gauge.flood {
+  border-left-color: #c8320a;
+}
+.gauge.high {
+  border-left-color: #e8710a;
+}
+.gauge.rising {
+  border-left-color: var(--post);
+}
+.gauge.steady {
+  border-left-color: var(--water);
+}
+.state {
+  font-weight: 800;
+}
+button.link {
+  border: 0;
+  background: none;
+  min-height: 1.75rem;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--water);
+  text-decoration: underline;
+}
+details {
+  margin: 0.75rem 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 1.75rem;
+}
+details p {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.act {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 3px solid var(--ink);
+  font-weight: 600;
+}
+
 .mapwrap {
   grid-area: map;
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 58vh;
-  min-height: 20rem;
 }
 #map {
-  flex: 1;
-  min-height: 0;
+  height: 55vh;
+  min-height: 18rem;
 }
 #crosshair {
   display: none;
   position: absolute;
   left: 50%;
-  top: calc(50% - 2.5rem);
+  top: calc(max(55vh, 18rem) / 2);
   width: 26px;
   height: 26px;
   margin: -13px;
@@ -148,11 +315,75 @@ button.quiet {
 .mapwrap:has(canvas:focus-visible) #crosshair {
   display: block;
 }
+.sim {
+  background: #fff;
+  border-top: 3px solid var(--ink);
+  padding: 0.6rem 1.25rem;
+}
+.sim h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.start {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+.start label {
+  margin: 0;
+  flex: none;
+}
+select {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.4rem;
+  border: 1px solid var(--soft);
+  background: #fff;
+  color: var(--ink);
+}
+#play {
+  min-width: 5.5rem;
+  border-color: var(--ink);
+}
+#hour {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.9rem;
+  accent-color: #c8320a;
+}
+.hourtext {
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.sim .small,
+#maphelp {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
 #maphelp {
   padding: 0.45rem 1.25rem;
-  font-size: 0.85rem;
   background: #fff;
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
+}
+.key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 0 0.2rem 0 0.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.key.flood {
+  background: #c8320a;
+}
+.key.high {
+  background: #e8710a;
+}
+.key.rising {
+  background: var(--post);
 }
 
 .pin {
@@ -161,71 +392,6 @@ button.quiet {
   border-radius: 50%;
   background: var(--post);
   border: 3px solid var(--ink);
-}
-
-.answer {
-  grid-area: answer;
-  padding: 1.25rem;
-}
-.answer h2 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--soft);
-}
-.headline {
-  margin-top: 0.3rem;
-}
-.headline span {
-  display: block;
-  font-size: 1.15rem;
-  line-height: 1.3;
-}
-.headline strong {
-  display: block;
-  font-size: 3.4rem;
-  font-weight: 800;
-  line-height: 1.1;
-}
-.near {
-  margin-top: 0.9rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--post);
-  font-weight: 600;
-}
-.empty {
-  font-size: 1.15rem;
-  max-width: 26rem;
-}
-
-/* The staff: a marked post running up the river from the spot. */
-.staff {
-  list-style: none;
-  margin: 1.25rem 0 0;
-  padding: 0;
-}
-.staff li {
-  display: grid;
-  grid-template-columns: 6.75rem 1fr;
-  gap: 0.9rem;
-  border-left: 10px solid #b83d02;
-  padding: 0.75rem 0 0.75rem 0.8rem;
-  border-bottom: 1px solid var(--rule);
-}
-.time strong {
-  display: block;
-  font-size: 1.3rem;
-  font-weight: 800;
-  line-height: 1.15;
-}
-.time span,
-.detail {
-  font-size: 0.85rem;
-  color: var(--soft);
-}
-.from {
-  font-weight: 600;
-  line-height: 1.25;
-  margin-bottom: 0.15rem;
 }
 
 .choices {
@@ -257,7 +423,7 @@ footer {
 
 @media (min-width: 56rem) {
   .app {
-    grid-template-areas: 'find map' 'answer map' 'foot map';
+    grid-template-areas: 'find map' 'side map' 'foot map';
     grid-template-columns: 27rem 1fr;
     grid-template-rows: auto 1fr auto;
     min-height: 100vh;
@@ -268,6 +434,14 @@ footer {
     top: 0;
     align-self: start;
     height: 100vh;
+  }
+  #map {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  #crosshair {
+    top: 35%;
   }
 }
 
