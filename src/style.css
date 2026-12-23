@@ -128,6 +128,10 @@ button.quiet {
   border-color: #7e97a3;
   font-weight: 600;
 }
+/* Focus is moved here so screen readers start at the answer. It is not a control. */
+.answer:focus {
+  outline: none;
+}
 .find :focus-visible {
   outline-color: var(--post);
 }
