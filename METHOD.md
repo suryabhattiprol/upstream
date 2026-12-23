@@ -9,6 +9,9 @@ notice.
 This file was committed before any flood lag was computed for the study below.
 Changes after that are listed at the end.
 
+**Outcome:** the predictions described below missed their targets, so the app
+shows recorded floods only. See "Changes after the freeze" at the end.
+
 ## What was already known when this was written
 
 - A speed formula (Manning at bankfull depth) was tried first. Against the
@@ -97,3 +100,12 @@ Results are reported as they come out. Nothing is retuned on the test years.
   second while their neighbours read over 200,000). A gauge whose highest daily
   flow is below its drainage area in km2 (read as cfs) and below twice its 99.9th
   percentile is now skipped, and the pair runs to the next gauge.
+- December 22, after the single test run: both kinds of prediction missed their
+  targets (`pipeline/v2/out/results.json`). Following the rule for that case, the app
+  predicts nothing. It shows, for two gauges, the fastest, middle and slowest of
+  the clean floods from 2007 to 2025, where there are at least 5. July 4, 2025 is
+  one of those recorded floods.
+- "Fastest" is the fastest clean flood. Rain falling along the stretch can make a
+  flood look faster than water alone would travel, so it leans early.
+- For that display only, pairs also run between gauges that are not neighbours
+  (up to 250 km, same drainage area limit). They are not fitted or tested.

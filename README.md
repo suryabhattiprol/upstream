@@ -1,97 +1,93 @@
 # Upstream
 
-Basin tools show where your water comes from. Upstream tries to show roughly when.
+When the river rose upstream before, how fast did it reach you?
 
-Pick a point near a creek in the Texas Gulf river basins. Upstream draws the
-basin above it and colours each part by how long, according to a simple model,
-water from there takes to arrive.
+Pick a spot on a Texas river. Upstream shows how long past floods took to get
+there from the gauges above it: the fastest one on record, the middle one, how
+many floods that rests on, and how often the river at your end rose sooner
+because it rained closer in. Every time shown is one that two USGS gauges
+recorded.
 
-**Timing only. No flow volume, no water level, no forecast, no warning. Do not
-use it for safety decisions.** Warnings come from the
+**It is not a forecast or a warning.** It knows nothing about today's weather.
+Warnings come from the
 [National Weather Service](https://www.weather.gov/safety/flood).
 
-## How it did in its one test
+## What it covers
 
-The speed rule was committed to git before the model was first run, then tested
-on the July 4, 2025 Guadalupe River flood. **It failed the test set beforehand.**
+125 gauge to gauge records over 130 gauges on Texas rivers that drain to the
+Gulf, from 2007 to 2025. Stretches without two gauges and at least 5 clean floods
+get no time at all, and neither does anything above the top gauge or behind a
+large lake. Small headwater creeks, where flash floods can be worst, are mostly
+in that gap.
 
-| Check | Result |
-|---|---|
-| Peak at Hunt | 31 min late against a published paper, 26 min late against the USGS series. Passed. |
-| Peak at Kerrville | about 2 h late |
-| Peak at Comfort | about 4 h late |
-| Travel time between gauges, against USGS peak times | 1.5 to 2.2 times as long as the real flood. Failed. |
+## Why it predicts nothing
 
-This was not a blind test: the rule was chosen after a simpler one had already
-been seen to run far too slow. The Hunt series around the flood is a USGS
-post-event reconstruction. Full detail is in [METHOD.md](METHOD.md).
+We tried to predict travel times, with the test written down and committed before
+any flood was measured. Both versions missed their targets on 2022 to 2024
+floods:
+
+| | Stretches with history | Everywhere else |
+|---|---|---|
+| Usual time, median error (target) | 27% (25%) | 61% (35%) |
+| Water beat the "soonest" time (target 10%) | 15% | 20% |
+
+So the app shows the record and no prediction. Details in [METHOD.md](METHOD.md).
 
 ## Run it
 
-Needs Node 24 or newer. The stored data is in `public/data`, so nothing has to be
-downloaded to run the site.
+Needs Node 24 or newer. The data is stored in `public/data`.
 
     npm install
     npm run dev       # http://localhost:5183
     npm run build     # type check, then static files in dist/
     npm run preview   # serve dist/
 
-The three gauge basins work with no outside data service. Clicking elsewhere
-calls the USGS NLDI, and the background map comes from OpenFreeMap. If the map
-tiles cannot be reached, the basins still draw on a plain background.
-
-## Check it
-
-    node scripts/check-model.ts            # browser model against the Python results
-    python3 pipeline/check_site_numbers.py # page and document numbers against the data (build first)
-    python3 pipeline/model.py --report     # rerun the model from public/data, writes nothing
+The records work with no outside service. Only the background map loads from
+OpenFreeMap. "Use my location" is matched to a river on your own device.
 
 ## Rebuild the data
 
-Raw downloads go in a folder outside the repository.
+Raw downloads go in a folder outside the repository (`DIR`). It needs the USGS
+site list for region 12 at `DIR/iv/meta/sites_expanded.rdb` and, from the EPA's
+NHDPlusV2 unit 12 archives, `elevslope.dbf` and `PlusFlowlineVAA.dbf` under
+`DIR/nhd/` and `NHDFlowline.dbf` and `NHDWaterbody.dbf` under `DIR/nhdsnap/`
+(paths in `pipeline/common.py` and `pipeline/v2/catalogue.py`).
 
-    python3 -I pipeline/fetch.py --data DIR
-    python3 -m venv VENV && VENV/bin/pip install -q numpy pygrib
-    VENV/bin/python -I pipeline/bake.py --data DIR
-    VENV/bin/python -I pipeline/check_mrms.py --data DIR
-    python3 -I pipeline/check_join.py --data DIR
-
-`fetch.py` needs `bsdtar` to unpack the NHDPlus archives. `check_join.py` exits 1
-on purpose: two of the three basins miss the 95% bar set for raw velocity data
-(see METHOD.md).
+    python3 -m venv VENV && VENV/bin/pip install -q numpy
+    VENV/bin/python -I pipeline/v2/fetch.py --data DIR      # USGS flow records
+    VENV/bin/python -I pipeline/v2/catalogue.py --data DIR  # measure each flood
+    VENV/bin/python -I pipeline/v2/model.py --data DIR      # the prediction test
+    VENV/bin/python -I pipeline/v2/records.py --data DIR    # what the app shows
 
 ## Layout
 
 | Path | What is there |
 |---|---|
-| `pipeline/` | Python: fetch, bake, speed rule, arrival model, checks |
-| `src/model/` | The same arrival model in TypeScript, run in the browser |
-| `src/map/`, `src/replay/`, `src/table/` | Map, July 4 replay, test tables |
-| `public/data/` | Baked speed table, gauge basins, radar rain, gauge series, results |
+| `pipeline/v2/` | Download, flood measurement, prediction test, app data |
+| `src/` | The app: map, search, answer |
+| `public/data/` | `records.json` and the river lines |
 | `submission/` | Project write-up and demo video script |
 
 ## Built during the challenge
 
 Everything here (code, pipeline, site and documents) was made during the
-FRONTIER//26 challenge, starting December 22, 2026. It is a new project. The data,
-published equations and libraries listed below are by others.
+FRONTIER//26 challenge, starting December 22, 2026. A first version that
+estimated times with a speed formula was built and dropped in the same period; it
+is in the git history. The data and libraries below are by others.
 
-## Third-party data, research and software
+## Third-party data and software
 
 | Item | Use | Terms |
 |---|---|---|
-| NHDPlusV2, vector processing unit 12 (USGS and EPA) | river network, slope, area, velocity | US government data |
-| USGS Network Linked Data Index | basins and flowlines | US government data |
-| USGS Water Data API | gauge series | US government data |
-| NOAA MRMS, via NOAA Open Data on AWS | hourly radar rain | open data |
-| Baruah et al. (2026), [NHESS](https://doi.org/10.5194/nhess-26-4753-2026) | gauge peak times | CC BY 4.0 |
-| Bieger et al. (2015), JAWRA, doi:10.1111/jawr.12282 | bankfull depth equation | cited |
-| Chow (1959), via the HEC-RAS 6.6 reference manual | roughness value | cited |
+| USGS National Water Information System | river flow records | US government data |
+| NHDPlusV2, unit 12 (USGS and EPA) | river lines, lengths, lakes | US government data |
+| USGS Network Linked Data Index | gauge positions and line shapes | US government data |
 | OpenStreetMap, OpenFreeMap, OpenMapTiles | background map | ODbL data, attribution |
 | MapLibre GL JS | map drawing | BSD 3-Clause |
+| NumPy | data processing | BSD 3-Clause |
 | Vite, marked | build | MIT |
 | TypeScript | type check | Apache 2.0 |
-| Overpass, Source Serif 4 (via Fontsource) | type | SIL OFL 1.1 |
+| Overpass (via Fontsource) | type | SIL OFL 1.1 |
 
 ## AI assistance
 

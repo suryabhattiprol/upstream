@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@fontsource/overpass": "^5.3.1",
-    "@fontsource/source-serif-4": "^5.3.2",
     "maplibre-gl": "^6.23.1"
   },
   "devDependencies": {

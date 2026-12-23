@@ -1,0 +1,57 @@
+{
+ "method": "power",
+ "cross_validation_fit_years": {
+  "constant": 0.435,
+  "power": 0.404
+ },
+ "pairs": 176,
+ "pairs_through_lakes": 24,
+ "measured_reaches": 30,
+ "floods": {
+  "fit": 1753,
+  "calib": 579,
+  "test": 344
+ },
+ "measured_test": {
+  "reaches": 22,
+  "clean_floods": 57,
+  "median_error": 0.269,
+  "floods_scored": 89,
+  "sooner_than_soonest": 0.146,
+  "all_floods": 110,
+  "sooner_all_floods": 0.309,
+  "median_soonest_over_lag": 0.386,
+  "pass": false
+ },
+ "estimated_test": {
+  "reaches": 101,
+  "clean_floods": 107,
+  "median_error": 0.605,
+  "floods_scored": 221,
+  "sooner_than_soonest": 0.199,
+  "all_floods": 344,
+  "sooner_all_floods": 0.485,
+  "median_soonest_over_lag": 0.177,
+  "pass": false
+ },
+ "july_2025": {
+  "Guadalupe Rv at Hunt, TX > Guadalupe Rv at Kerrville, TX": {
+   "lag_hours": 1.4239196727673213,
+   "first_hours": 1.4239196727673213,
+   "estimated": {
+    "typical": 3.29,
+    "soonest": 0.56
+   },
+   "measured": null
+  },
+  "Guadalupe Rv at Kerrville, TX > Guadalupe Rv at Comfort, TX": {
+   "lag_hours": 3.7193770557641983,
+   "first_hours": 3.7193770557641983,
+   "estimated": {
+    "typical": 7.7,
+    "soonest": 1.31
+   },
+   "measured": null
+  }
+ }
+}

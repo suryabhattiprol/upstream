@@ -178,29 +178,22 @@ def pairs(work, reach, rows, links, flows):
 
     out = []
     for site, g in gauges.items():
-        comid, path, km = g["comid"], [], 0.0
+        comid, path, km, neighbour = g["comid"], [], 0.0, True
         covered = g["frac"]  # share of this flowline between the point and its downstream end
-        while comid is not None and km <= MAX_KM:
-            found = None
+        while comid is not None and km <= MAX_KM and reach[comid]["area"] < MAX_AREA_RATIO * g["area"]:
             for other in sorted(on_comid.get(comid, []), key=lambda s: -gauges[s]["frac"]):
-                if other == site:
-                    continue
                 frac = gauges[other]["frac"]
                 part = covered - frac if comid == g["comid"] else 1.0 - frac
-                if part < 0:
-                    continue
                 total = km + part * reach[comid]["km"]
-                if total >= MIN_KM:
-                    found = (other, total, part)
-                    break
-            if found:
-                other, total, part = found
+                if other == site or part < 0 or total < MIN_KM:
+                    continue
                 if total <= MAX_KM and gauges[other]["area"] < MAX_AREA_RATIO * g["area"]:
-                    out.append({"up": site, "down": other, "km": round(total, 3),
+                    out.append({"up": site, "down": other, "km": round(total, 3), "next": neighbour,
                                 "path": path + [[comid, round(part, 4)]],
                                 "huc8": g["huc8"], "name": f"{g['name']} > {gauges[other]['name']}",
                                 "up_area": g["area"], "down_area": gauges[other]["area"]})
-                break
+                # Only the first gauge met counts as the neighbour, kept or not.
+                neighbour = False
             path.append([comid, round(covered, 4)])
             km += covered * reach[comid]["km"]
             covered, comid = 1.0, reach[comid]["down"]

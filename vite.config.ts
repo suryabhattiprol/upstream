@@ -2,22 +2,24 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
-import { fillNumbers } from './src/table/numbers.ts';
+import { resultsHtml } from './src/results.ts';
 
 const root = import.meta.dirname;
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
-/** Put METHOD.md and the numbers from public/data into the static pages. */
-function staticContent(): Plugin {
+/** Put METHOD.md and the test results into the method page. */
+function methodPage(): Plugin {
   return {
-    name: 'upstream-static-content',
+    name: 'upstream-method-page',
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        const results = JSON.parse(read('public/data/results.json'));
-        const gauges = JSON.parse(read('public/data/gauges.json'));
-        const filled = fillNumbers(html, results, gauges);
-        return filled.replace('<!--method-->', () => marked.parse(read('METHOD.md')) as string);
+        if (!html.includes('<!--method-->')) return html;
+        const results = JSON.parse(read('pipeline/v2/out/results.json'));
+        const method = marked.parse(read('METHOD.md')) as string;
+        return html
+          .replace('<!--results-->', () => resultsHtml(results))
+          .replace('<!--method-->', () => method.replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>'));
       },
     },
   };
@@ -25,8 +27,7 @@ function staticContent(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [staticContent()],
-  worker: { format: 'es' },
+  plugins: [methodPage()],
   server: { port: 5183, strictPort: true },
   build: {
     chunkSizeWarningLimit: 1200,

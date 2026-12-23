@@ -118,6 +118,8 @@ def main():
     data = common.data_dir()
     work = os.path.join(data, "v2")
     pairs = json.load(open(os.path.join(work, "catalogue.json")))
+    # The test uses neighbouring gauges only. Longer pairs are shown as records, never fitted.
+    pairs = [p for p in pairs if p["next"]]
     usable = [p for p in pairs if not p["lake"]]
     measured = [p for p in usable if len(clean(p, "fit")) >= MIN_GAUGED]
 
