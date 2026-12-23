@@ -101,7 +101,7 @@ def record(pair, seg, sites, series, flows):
         return None
     lags = sorted(e["lag"] for e in good)
     # A river already high when the upper flood began says nothing about what came first.
-    arrived = [e for e in pair["events"] if e["arrived"] and e["first"] > -11.9]
+    arrived = [e for e in pair["events"] if e["arrived"] and e["first"] > -11.0]
     # July 4, 2025 is shown only where the upper gauge really flooded that week.
     level = max(fetch.MIN_FLOW_CFS, float(np.quantile([v for _, v in flows[pair["up"]]], fetch.FLOW_QUANTILE)))
     storm = [e["lag"] for e in good if e["day"] == STORM_DAY and e["up_peak"] >= level]
@@ -216,6 +216,39 @@ def stretches(used, pairs_by_key, seg, sites, lines):
     return {"type": "FeatureCollection", "features": features}
 
 
+def place_gauges(candidates, sites, lines, seg):
+    """Where USGS's river index point is far from the gauge's own coordinates, use the
+    coordinates. Returns the gauges that still cannot be placed on their segment."""
+    lost = set()
+    for site, g in sites.items():
+        line = [p[:2] for p in lines.get(str(g["comid"]), [])]
+        if len(line) < 2:
+            continue
+        xk = 111.32 * cos(radians(g["lat"]))
+        steps = [hypot((b[0] - a[0]) * xk, (b[1] - a[1]) * 110.57) for a, b in zip(line, line[1:])]
+        total = sum(steps)
+
+        def away(share_below):
+            here = cut(line, 0.0, max(1e-6, 1.0 - share_below))
+            end = here[-1] if here else line[0]
+            return hypot((end[0] - g["lon"]) * xk, (end[1] - g["lat"]) * 110.57)
+
+        if away(g["frac"]) <= 0.5:
+            continue
+        best = min((i / 200 for i in range(201)), key=away)
+        if away(best) > 0.5:
+            lost.add(site)
+            continue
+        change, g["frac"] = best - g["frac"], best
+        for p in candidates:
+            if p["up"] == site:
+                p["path"][0][1] += change
+            if p["down"] == site:
+                p["path"][-1][1] -= change
+        print("moved", g["name"], "by", round(change * seg[g["comid"]]["km"], 1), "km along its segment")
+    return lost
+
+
 def thin(points, tolerance=0.0003):
     """Douglas and Peucker line simplification."""
     if len(points) < 3:
@@ -246,8 +279,13 @@ def main():
     candidates = [p for p in pairs
                   if not p["lake"] and sum(bool(e.get("clean")) for e in p["events"]) >= MIN_FLOODS]
     lines = river_lines(work, candidates, sites)
+    lost = place_gauges(candidates, sites, lines, seg)
+    for name in sorted(sites[s]["name"] for s in lost):
+        print("cannot place", name)
     dams = reservoirs(work)
-    open_pairs = [p for p in candidates if not near_dam(p, seg, sites, lines, dams)]
+    open_pairs = [p for p in candidates if not {p["up"], p["down"]} & lost
+                  and all(share > 0 for _, share in p["path"])
+                  and not near_dam(p, seg, sites, lines, dams)]
     held = [r for r in (record(p, seg, sites, series, flows) for p in open_pairs) if r]
     used = consistent(held)
     print("candidates", len(candidates), "after dams", len(open_pairs),

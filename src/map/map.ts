@@ -43,8 +43,8 @@ export interface RiverMap {
 
 export interface Picks {
   gauge(id: string): void;
-  river(lon: number, lat: number): void;
-  nothing(lon: number, lat: number): void;
+  /** `km` is how far a finger or pointer can miss the line at this zoom. */
+  river(lon: number, lat: number, km: number): void;
 }
 
 export function startMap(container: string, gauges: Gauge[], stretches: Stretches, picks: Picks): RiverMap {
@@ -86,8 +86,6 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
     const round = { 'line-cap': 'round' as const, 'line-join': 'round' as const };
     map.addLayer({ id: 'rivers', type: 'line', source: 'stretches', layout: round, paint: { 'line-color': '#0b5c8a', 'line-width': 2.5 } }, 'places');
     map.addLayer({ id: 'chosen', type: 'line', source: 'stretches', layout: round, filter: ['in', ['get', 'comid'], ['literal', []]], paint: { 'line-color': '#b83d02', 'line-width': 6 } }, 'places');
-    // A wide invisible line, so a finger can hit a river.
-    map.addLayer({ id: 'hit', type: 'line', source: 'stretches', paint: { 'line-width': 18, 'line-opacity': 0 } });
     map.addLayer({
       id: 'dots', type: 'circle', source: 'gauges',
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 7], 'circle-color': '#ffffff', 'circle-stroke-color': '#10222b', 'circle-stroke-width': 2 },
@@ -96,14 +94,13 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
     paint();
   });
 
+  // Rivers are matched against the data itself, so a tap works even before the map has drawn.
   const choose = (point: { x: number; y: number }, lon: number, lat: number) => {
-    if (!ready) return;
-    const near = (layer: string, r: number) =>
-      map.queryRenderedFeatures([[point.x - r, point.y - r], [point.x + r, point.y + r]], { layers: [layer] })[0];
-    const dot = near('dots', 10);
+    const dot = ready && map.queryRenderedFeatures(
+      [[point.x - 10, point.y - 10], [point.x + 10, point.y + 10]], { layers: ['dots'] })[0];
     if (dot) return picks.gauge(String(dot.properties.id));
-    if (near('hit', 4)) return picks.river(lon, lat);
-    picks.nothing(lon, lat);
+    // 16 screen pixels as ground distance (tiles are 512 px).
+    picks.river(lon, lat, (16 * 40075 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom()));
   };
 
   map.getCanvas().setAttribute('aria-label', 'Map. Arrow keys move, plus and minus zoom, Enter picks the centre.');

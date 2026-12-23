@@ -284,10 +284,23 @@ def fetch_iv(work, requests):
     print("iv complete", done[0], "of", len(requests), flush=True)
 
 
+def reservoir_list(work):
+    """USGS reservoir and lake gauges. records.py uses them to find dams."""
+    path = os.path.join(work, "lakes.rdb")
+    if os.path.exists(path):
+        return
+    body = get(f"{NWIS}/site/?format=rdb&huc=12&siteType=LK&siteStatus=all")
+    if not body:
+        raise SystemExit("reservoir list download failed; run again")
+    with open(path, "w") as handle:
+        handle.write(body)
+
+
 def main():
     data = common.data_dir()
     work = os.path.join(data, "v2")
     os.makedirs(work, exist_ok=True)
+    reservoir_list(work)
     rows = sites(data)
     print("sites", len(rows), flush=True)
     links = link_gauges(work, rows)

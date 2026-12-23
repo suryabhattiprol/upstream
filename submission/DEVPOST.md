@@ -22,7 +22,7 @@ actually arrived. River gauges have recorded it for years.
 - See how often the river at your end rose first, often from rain closer in.
 - Where there is no record, it says so.
 
-94 gauge to gauge records over 117 gauges on Texas rivers that drain to the
+90 gauge to gauge records over 116 gauges on Texas rivers that drain to the
 Gulf, 2007 to 2025. It is not a forecast or a warning.
 
 ## How we built it
@@ -45,7 +45,7 @@ The site is static: Vite, TypeScript and MapLibre GL.
   a few hundred cubic feet per second while their neighbours read over 200,000.
 - **False records.** An independent review found times that were really local
   rain, and stretches through flood control dams that are dry most of the year.
-  We added screens and dropped about a quarter of the records.
+  We added screens and dropped more than a quarter of the records.
 - **Rain between gauges.** The river at the lower gauge often rises before
   anything from upstream arrives. The app shows how often.
 

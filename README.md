@@ -14,8 +14,8 @@ Warnings come from the
 
 ## What it covers
 
-94 gauge to gauge records over 117 gauges on Texas rivers that drain to the
-Gulf, from 2007 to 2025. Of those gauges, 69 have a time for water arriving from
+90 gauge to gauge records over 116 gauges on Texas rivers that drain to the
+Gulf, from 2007 to 2025. Of those gauges, 68 have a time for water arriving from
 upstream; the other 48, Hunt on the Guadalupe among them, are the top of their
 record. Stretches without two gauges and at least 5 floods that hold up get no
 time, and neither do stretches through a large lake or past a reservoir gauge.

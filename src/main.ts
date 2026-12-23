@@ -161,8 +161,8 @@ async function start() {
     );
     reveal();
   };
-  const chooseSpot = (lon: number, lat: number) => {
-    const hit = nearest(stretches, lon, lat);
+  const chooseSpot = (lon: number, lat: number, km = 2) => {
+    const hit = nearest(stretches, lon, lat, km);
     const result = hit && spotAnswer(data, hit);
     if (result) render(result, { lon, lat });
     else none(lon, lat);
@@ -172,7 +172,6 @@ async function start() {
     map = startMap('map', data.gauges, stretches, {
       gauge: (id) => chooseGauge(byId.get(id)!),
       river: chooseSpot,
-      nothing: none,
     });
   } catch (error) {
     console.warn(error);

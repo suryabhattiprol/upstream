@@ -111,6 +111,7 @@ Results are reported as they come out. Nothing is retuned on the test years.
     gauge. This catches flood control dams that are dry most of the year.
   - A stretch is dropped if it claims to be quicker than a shorter stretch inside
     it that shares a gauge.
+  - A gauge that cannot be placed on the river line within 500 m is left out.
   - A stretch needs at least 5 floods after these screens.
   - The app shows the time that at least 1 flood in 4 matched, and the time at
     least half matched, never the single fastest flood.
