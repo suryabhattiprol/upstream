@@ -38,8 +38,8 @@ const style: StyleSpecification = {
 };
 
 export interface RiverMap {
-  /** Highlight segments, mark the spot and bring both into view. */
-  show(spot: { lon: number; lat: number }, segments: Set<number>): void;
+  /** Highlight segments, fade everything else, mark the spot and bring it into view. */
+  show(spot: { lon: number; lat: number }, segments: Set<number>, gauges: Set<string>): void;
   note(spot: { lon: number; lat: number }): void;
   /** Colour the gauge dots by what they read now. */
   live(states: Map<string, State>): void;
@@ -72,6 +72,7 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let pin: Marker | undefined;
   let chosen = new Set<number>();
+  let only = new Set<string>(); // gauges to show; empty for all
   let ready = false;
 
   let states = new Map<string, State>();
@@ -100,6 +101,8 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
   const paint = () => {
     if (!ready) return;
     map.setFilter('chosen', ['in', ['get', 'comid'], ['literal', [...chosen]]]);
+    map.setPaintProperty('rivers', 'line-opacity', chosen.size ? 0.25 : 1);
+    map.setFilter('dots', only.size ? ['in', ['get', 'id'], ['literal', [...only]]] : null);
     source('gauges').setData(dots());
     source('water').setData(water());
   };
@@ -115,10 +118,15 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
     map.addLayer({ id: 'water-reached', type: 'line', source: 'water', layout: round, paint: { 'line-color': '#c8320a', 'line-width': 5 } }, 'places');
     map.addLayer({
       id: 'dots', type: 'circle', source: 'gauges',
+      // Steady gauges stay small so the ones that are not stand out.
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3.5, 10, 8],
+        'circle-radius': [
+          'interpolate', ['linear'], ['zoom'],
+          5, ['match', ['get', 'state'], ['flood', 'high', 'rising'], 5, 2.5],
+          10, ['match', ['get', 'state'], ['flood', 'high', 'rising'], 9, 6],
+        ],
         'circle-color': ['match', ['get', 'state'], 'flood', '#c8320a', 'high', '#e8710a', 'rising', '#f2c200', 'unknown', '#c3ced2', '#ffffff'],
-        'circle-stroke-color': '#10222b', 'circle-stroke-width': 2,
+        'circle-stroke-color': '#10222b', 'circle-stroke-width': 1.25,
       },
     });
     ready = true;
@@ -150,7 +158,12 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
   };
 
   return {
-    note: mark,
+    note(spot) {
+      mark(spot);
+      chosen = new Set();
+      only = new Set();
+      paint();
+    },
     live(next) {
       states = next;
       paint();
@@ -159,9 +172,10 @@ export function startMap(container: string, gauges: Gauge[], stretches: Stretche
       reach = next;
       if (ready) source('water').setData(water());
     },
-    show(spot, segments) {
+    show(spot, segments, shown) {
       mark(spot);
       chosen = segments;
+      only = shown;
       paint();
       const bounds = new LngLatBounds([spot.lon, spot.lat], [spot.lon, spot.lat]);
       for (const f of stretches.features) {

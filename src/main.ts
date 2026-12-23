@@ -14,7 +14,6 @@ const answer = $('answer');
 const status = $('status');
 const announce = $('announce');
 const hourInput = $<HTMLInputElement>('hour');
-const startSelect = $<HTMLSelectElement>('from');
 const play = $<HTMLButtonElement>('play');
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
@@ -150,39 +149,37 @@ function times(view: View): Node[] {
   const { record, gauge } = first;
   const box = (label: string, hours: number) => {
     const node = el('div', '', 'box');
-    node.append(el('span', label), el('strong', duration(hours)));
-    // At a spot the water passed before it reached the gauge below, so the time is a ceiling.
-    if (view.isSpot) node.append(el('span', 'or less'));
+    node.append(el('strong', duration(hours)), el('span', label));
     return node;
   };
   const pair = el('div', '', 'times');
-  pair.append(box('Quick flood', record.quarter), box('Typical flood', record.half));
+  pair.append(box('quick flood', record.quarter), box('typical flood', record.half));
   return [
-    el('h3', 'If the river rises upstream, how long until it gets here?'),
+    // At a spot the water passed before it reached the gauge below, so the time is a ceiling.
+    el('h3', `From ${short(gauge)}, ${miles(first.miles)} upriver, past floods took${view.isSpot ? ' this long or less' : ''}:`),
     pair,
-    el('p', `Measured on ${record.floods} past floods from ${gauge.name}, ${miles(first.miles)} upriver.`, 'detail'),
-    el('p', 'Heavy rain near you can flood you much sooner.', 'near'),
+    el('p', 'Rain near you can flood you much sooner.', 'near'),
   ];
 }
 
-function more(view: View): Node | null {
-  if (!view.watch.length) return null;
-  const details = el('details');
-  details.append(el('summary', 'More about these times'));
-  details.append(el('p', 'Quick flood: 1 past flood in 4 was at least this fast. Typical flood: half were.'));
-  for (const { record, gauge } of view.watch) {
-    const lines = [`${record.floods} floods, ${record.first} to ${record.last}.`];
-    // A time under half the quick one is more likely local rain than river water.
-    if (record.quickest >= record.quarter / 2) lines.push(`Fastest: ${duration(record.quickest, true)}.`);
-    if (record.july2025 !== null) lines.push(`July 4, 2025: ${duration(record.july2025, true)}.`);
-    if (record.early) {
-      lines.push(`In ${record.early} of ${record.arrived} floods the lower gauge rose before even the fastest ` +
-        'flood from upstream arrived, often from rain closer in.');
-    }
-    const p = el('p');
-    p.append(el('b', `From ${gauge.name}. `), lines.join(' '));
-    details.append(p);
+/** One past record in words. */
+function history({ record, gauge }: Watch): Node {
+  const lines = [`${record.floods} floods, ${record.first} to ${record.last}.`];
+  // A time under half the quick one is more likely local rain than river water.
+  if (record.quickest >= record.quarter / 2) lines.push(`Fastest: ${duration(record.quickest, true)}.`);
+  if (record.july2025 !== null) lines.push(`July 4, 2025: ${duration(record.july2025, true)}.`);
+  if (record.early) {
+    lines.push(`In ${record.early} of ${record.arrived} floods the lower gauge rose before even the fastest ` +
+      'flood from upstream arrived, often from rain closer in.');
   }
+  const p = el('p');
+  p.append(el('b', `From ${gauge.name}. `), lines.join(' '));
+  return p;
+}
+
+function disclosure(label: string, ...children: Node[]) {
+  const details = el('details');
+  details.append(el('summary', label), ...children);
   return details;
 }
 
@@ -220,30 +217,15 @@ async function start() {
   let at = new Map<string, number>();
   let timer = 0;
 
+  let from = ''; // the gauge the simulated rise starts at; '' for the top of every river
+
   const showHour = () => {
     const hour = Number(hourInput.value);
     map?.flow(reached(data, at, hour));
-    const label = hour ? `${duration(hour, true)} after the rise starts` : 'Hour 0: the rise starts';
+    const where = from ? `a rise at ${short(byId.get(from)!)}` : 'every river starts rising';
+    const label = hour ? `${duration(hour, true)} after ${where}` : `Press Play to watch ${from ? where : 'floods move'}`;
     $('hourtext').textContent = label;
     hourInput.setAttribute('aria-valuetext', label);
-    let note = 'Press Play, or drag the slider.';
-    if (view && !view.near) {
-      const mine = view.here && at.get(view.here.id);
-      if (mine) {
-        const where = view.isSpot ? 'past your spot and to the next gauge' : `to ${short(view.here!)}`;
-        note = hour >= mine
-          ? `By now quick floods had got ${where}.`
-          : `Quick floods got ${where} within ${duration(mine)}.`;
-      }
-    }
-    // Starting from the picked gauge, or with no pick upstream: say where the water gets to.
-    const source = startSelect.value;
-    if (source && !(view?.here && at.get(view.here.id))) {
-      const stops = [...at].filter(([id]) => id !== source).sort((a, b) => a[1] - b[1]).slice(0, 3)
-        .map(([id, h]) => `${short(byId.get(id)!)} within ${duration(h)}`);
-      if (stops.length) note = `Quick floods got to ${stops.join(', ')}.`;
-    }
-    $('simnote').textContent = note;
   };
 
   const stop = () => {
@@ -252,9 +234,14 @@ async function start() {
     play.textContent = 'Play';
   };
 
-  const setSources = () => {
+  /** Start the simulated rise at the nearest upstream gauge, or at one that is rising now. */
+  const fillStarts = () => {
     stop();
-    at = arrivals(data, startSelect.value ? [startSelect.value] : tops);
+    const options: Gauge[] = view && !view.near ? view.watch.map((w) => w.gauge) : [];
+    if (!options.length && view?.here && outOf(data, view.here.id).length) options.push(view.here);
+    const rising = options.find((g) => ['flood', 'high', 'rising'].includes(readings.get(g.id)?.state ?? ''));
+    from = (rising ?? options[0])?.id ?? '';
+    at = arrivals(data, from ? [from] : tops);
     const max = Math.max(1, Math.ceil(Math.max(...at.values())));
     hourInput.max = String(max);
     hourInput.step = max <= 12 ? '0.1' : '0.5';
@@ -262,19 +249,6 @@ async function start() {
     showHour();
   };
 
-  /** Offer the places a rise could start for what is on screen. */
-  const fillStarts = () => {
-    const options: Gauge[] = view && !view.near ? view.watch.map((w) => w.gauge) : [];
-    if (!options.length && view?.here && outOf(data, view.here.id).length) options.push(view.here);
-    startSelect.replaceChildren(...(options.length
-      ? options.map((g) => new Option(g.name, g.id))
-      : [new Option('the top of every river', '')]));
-    const rising = options.find((g) => ['flood', 'high', 'rising'].includes(readings.get(g.id)?.state ?? ''));
-    if (rising) startSelect.value = rising.id;
-    setSources();
-  };
-
-  startSelect.addEventListener('change', setSources);
   hourInput.addEventListener('input', () => {
     stop();
     showHour();
@@ -308,27 +282,18 @@ async function start() {
     if (checked === null) return [el('p', 'Checking the river gauges.', 'lead')];
     const { found, missing } = counts();
     if (missing === data.gauges.length) {
-      return [el('p', 'No current gauge readings. Past flood times still work: search or tap a river.', 'lead')];
+      return [el('p', 'No current gauge readings. Search or tap a river for past flood times.', 'lead')];
     }
     const nodes: Node[] = [el('p', found.length
-      ? `${found.length} of ${data.gauges.length} river gauges are high or rising right now.`
-      : `No watched river is high or rising right now.`, 'lead')];
-    if (missing) nodes.push(el('p', missing === 1 ? '1 gauge has no recent reading.' : `${missing} gauges have no recent reading.`, 'detail'));
+      ? `${found.length} river gauge${found.length === 1 ? ' is' : 's are'} high or rising right now.`
+      : 'No watched river is high or rising right now.', 'lead')];
+    if (missing > 5) nodes.push(el('p', `${missing} gauges have no recent reading.`, 'detail'));
     if (found.length) {
       const items = el('ul', '', 'gauges');
-      items.append(...found.slice(0, 4).map(({ g, r }) => gaugeRow(g, r, '', () => chooseGauge(g, true))));
-      nodes.push(items);
-      if (found.length > 4) nodes.push(el('p', `${found.length - 4} more are coloured on the map.`, 'detail'));
+      items.append(...found.map(({ g, r }) => gaugeRow(g, r, '', () => chooseGauge(g, true))));
+      nodes.push(disclosure('Show them', items));
     }
-    nodes.push(el('p', 'Press Check my location to see the river near you.'));
     return nodes;
-  };
-
-  const watchOnMap = () => {
-    document.querySelector('.mapwrap')!.scrollIntoView({ block: 'start' });
-    hourInput.value = '0';
-    if (!timer) play.click();
-    play.focus({ preventScroll: true });
   };
 
   const picked = (v: View): Node[] => {
@@ -336,28 +301,32 @@ async function start() {
     const banner = el('div', '', `verdict ${now.tone}`);
     banner.append(el('p', now.title, 'big'), el('p', now.detail));
     const nodes: Node[] = [el('h2', v.title), banner];
+    if (now.tone === 'danger' || now.tone === 'warn') {
+      nodes.push(el('p', 'Get to higher ground if water is rising. Never walk or drive into flood water. Call 911 in an emergency.', 'act'));
+    }
+    nodes.push(...times(v));
+
+    const inside: Node[] = [];
     if (alerts?.length) {
       const items = el('ul', '', 'alerts');
       items.append(...alerts.map((a) => el('li', a.headline || a.event)));
-      nodes.push(items);
+      inside.push(items);
     }
-    nodes.push(...times(v));
-    if (v.watch.length) nodes.push(button('Watch it on the map', watchOnMap, 'show'));
-    const rows = v.watch.map((w) => gaugeRow(w.gauge, readings.get(w.gauge.id),
-      `${miles(w.miles)} upriver. Quick flood: ${v.isSpot ? 'under ' : ''}${duration(w.record.quarter)}.`,
+    const rows = v.watch.map((w) => gaugeRow(w.gauge, readings.get(w.gauge.id), `${miles(w.miles)} upriver`,
       () => chooseGauge(w.gauge, true)));
     if (v.here) {
-      rows.push(gaugeRow(v.here, readings.get(v.here.id), v.isSpot ? 'The next gauge below you.' : 'The gauge you picked.',
-        () => chooseGauge(v.here!, true)));
+      rows.push(gaugeRow(v.here, readings.get(v.here.id), v.isSpot ? 'Below you' : '', () => chooseGauge(v.here!, true)));
     }
     if (rows.length) {
       const items = el('ul', '', 'gauges');
       items.append(...rows);
-      nodes.push(el('h3', 'River gauges right now'), items);
+      inside.push(items);
     }
-    const extra = more(v);
-    if (extra) nodes.push(extra);
-    nodes.push(el('p', 'If water is rising where you are, get to higher ground. Never walk or drive into flood water. In an emergency call 911.', 'act'));
+    if (v.watch.length) {
+      inside.push(el('p', 'Quick flood: 1 past flood in 4 was at least this fast. Typical flood: half were.'),
+        ...v.watch.map(history));
+    }
+    if (inside.length) nodes.push(disclosure('Gauges and details', ...inside));
     return nodes;
   };
 
@@ -370,7 +339,7 @@ async function start() {
       })]);
     $('checked').textContent = checked === null ? '' :
       counts().missing === data.gauges.length ? `Could not reach the gauges at ${clock(checked)}.` :
-        `Gauges checked at ${clock(checked)}. They update about every 15 minutes.`;
+        `Updated ${clock(checked)}`;
     if (signature === drawn) return;
     drawn = signature;
     const open = answer.querySelector('details')?.open ?? false;
@@ -401,8 +370,9 @@ async function start() {
     status.textContent = '';
     render();
     fillStarts();
-    const ids = new Set(next.watch.flatMap((w) => w.record.path.map(([c]) => c)));
-    if (!next.near) map?.show(next, ids);
+    const segments = new Set(next.watch.flatMap((w) => w.record.path.map(([c]) => c)));
+    const shown = new Set([...next.watch.map((w) => w.gauge.id), ...(next.here ? [next.here.id] : [])]);
+    if (!next.near) map?.show(next, segments, shown);
     else map?.note(next);
     reveal();
     if (focus) answer.focus({ preventScroll: true });

@@ -15,11 +15,11 @@
         <p class="brand">Upstream</p>
         <h1>Is flood water coming down your river?</h1>
         <button type="button" id="locate" aria-describedby="privacy">Check my location</button>
-        <p id="privacy">The place you check is sent to the National Weather Service, rounded to about 100 m, to look for flood warnings.</p>
+        <p id="privacy">Your location goes to the National Weather Service to check warnings.</p>
         <form id="search" role="search">
-          <label for="place">Or search a river, creek or town</label>
+          <label for="place" class="sr">Search a river, creek or town</label>
           <div class="row">
-            <input id="place" type="search" list="places" placeholder="Guadalupe at Comfort" autocomplete="off" />
+            <input id="place" type="search" list="places" placeholder="Or search a river or town" autocomplete="off" />
             <datalist id="places"></datalist>
             <button type="submit" class="quiet">Search</button>
           </div>
@@ -36,26 +36,24 @@
       <section class="mapwrap" aria-label="Map">
         <div id="map" aria-describedby="maphelp"></div>
         <div id="crosshair" aria-hidden="true"></div>
-        <div class="sim" role="group" aria-labelledby="simtitle">
-          <h2 id="simtitle">Watch a past flood move downstream</h2>
-          <p class="start"><label for="from">A rise starting at</label> <select id="from"></select></p>
+        <ul class="legend" aria-label="Gauge colours">
+          <li class="flood">flood</li>
+          <li class="high">high</li>
+          <li class="rising">rising</li>
+        </ul>
+        <p id="maphelp" class="sr">Tap a river or a gauge dot. Keyboard: arrow keys move the map, Enter picks the centre.</p>
+        <div class="sim" role="group" aria-label="Replay a quick past flood">
           <div class="row">
             <button type="button" id="play">Play</button>
             <input type="range" id="hour" min="0" max="1" step="0.25" value="0" aria-label="Hours after the rise starts" />
           </div>
           <p id="hourtext" class="hourtext"></p>
-          <p id="simnote"></p>
-          <p class="small">Red is the river the water had reached in quicker past floods. It is not a map of flooded land, and not a forecast.</p>
+          <p class="small">Red is river a quick past flood had reached. Not flooded land, not a forecast.</p>
         </div>
-        <p id="maphelp">
-          Tap a river or a dot. Dots: <span class="key flood"></span>above flood level <span class="key high"></span>high
-          <span class="key rising"></span>rising <span class="key"></span>steady<span class="keys">. Keyboard: arrow keys move the map, Enter picks the centre</span>.
-        </p>
       </section>
 
       <footer>
-        <p>This is not a warning service. Turn on emergency alerts on your phone and follow the <a href="https://www.weather.gov/safety/flood">National Weather Service</a>.</p>
-        <p><a href="method.html">How this works</a></p>
+        <p>Not a warning service. Follow the <a href="https://www.weather.gov/safety/flood">National Weather Service</a>. <a href="method.html">How this works</a></p>
       </footer>
     </main>
   </body>
