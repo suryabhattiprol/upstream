@@ -122,7 +122,11 @@ button {
   width: 100%;
   min-height: 3.4rem;
   font-size: 1.25rem;
-  margin-bottom: 0.9rem;
+}
+#privacy {
+  font-size: 0.8rem;
+  color: #c3d2d9;
+  margin: 0.4rem 0 0.9rem;
 }
 button.quiet {
   background: transparent;

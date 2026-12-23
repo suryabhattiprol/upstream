@@ -1,15 +1,15 @@
 # Upstream
 
-When the river rose upstream before, how fast did it reach you?
+Is flood water coming down your river?
 
-Pick a spot on a Texas river. Upstream shows how long past floods took to get
-there from the gauges above it: the time at least 1 flood in 4 matched, the time
-half matched, how many floods that rests on, and how often the river at your end
-rose first, often because it rained closer in. Every time shown comes from
-records of two USGS gauges.
+Press **Check my location** on a Texas river. Upstream shows:
 
-**It is not a forecast or a warning.** It knows nothing about today's weather.
-Warnings come from the
+- what the river gauges above you read right now (rising, high, above flood level);
+- any National Weather Service flood warning for that point;
+- how long quick and typical past floods took to get to you from upstream;
+- an hour slider that replays a quick past flood moving down the river on the map.
+
+**It is not a warning service and it makes no forecast.** Warnings come from the
 [National Weather Service](https://www.weather.gov/safety/flood).
 
 ## What it covers
@@ -20,6 +20,9 @@ upstream; the other 48, Hunt on the Guadalupe among them, are the top of their
 record. Stretches without two gauges and at least 5 floods that hold up get no
 time, and neither do stretches through a large lake or past a reservoir gauge.
 Small headwater creeks, where flash floods can be worst, are mostly in that gap.
+
+The slider colours river that the water had reached. It does not show flooded
+land: there is no ground height data in this project.
 
 ## Why it predicts nothing
 
@@ -36,15 +39,22 @@ So the app shows the record and no prediction. Details in [METHOD.md](METHOD.md)
 
 ## Run it
 
-Needs Node 24 or newer. The data is stored in `public/data`.
+Needs Node 24 or newer. The past flood data is stored in `public/data`.
 
     npm install
     npm run dev       # http://localhost:5183
+    npm test          # checks the reading states and the slider arithmetic
     npm run build     # type check, then static files in dist/
     npm run preview   # serve dist/
 
-The records work with no outside service. Only the background map loads from
-OpenFreeMap. "Use my location" is matched to a river on your own device.
+In the browser the app calls three US government services, none needing a key:
+USGS Water Data (readings), api.weather.gov (warnings) and, at build time only,
+NOAA (flood heights). The background map loads from OpenFreeMap. If a service
+fails, the app says it could not check.
+
+**Location:** your position is matched to a river on your own device, but to look
+for warnings the checked point is rounded to about 100 m and sent to the National
+Weather Service (api.weather.gov). The screen says so beside the button.
 
 ## Rebuild the data
 
@@ -65,7 +75,8 @@ NHDPlusV2 unit 12 archives, `elevslope.dbf` and `PlusFlowlineVAA.dbf` under
 | Path | What is there |
 |---|---|
 | `pipeline/v2/` | Download, flood measurement, prediction test, app data |
-| `src/` | The app: map, search, answer |
+| `src/` | The app: map, search, answer, live readings (`model/live.ts`), slider (`model/records.ts`) |
+| `test/` | Logic checks |
 | `public/data/` | `records.json` and the river lines |
 | `submission/` | Project write-up and demo video script |
 
@@ -80,7 +91,9 @@ is in the git history. The data and libraries below are by others.
 
 | Item | Use | Terms |
 |---|---|---|
-| USGS National Water Information System | river flow records | US government data |
+| USGS National Water Information System and Water Data APIs | river flow records and live readings | US government data |
+| NOAA National Water Prediction Service | flood heights | US government data |
+| National Weather Service API | flood warnings | US government data |
 | NHDPlusV2, unit 12 (USGS and EPA) | river lines, lengths, lakes | US government data |
 | USGS Network Linked Data Index | gauge positions and line shapes | US government data |
 | OpenStreetMap, OpenFreeMap, OpenMapTiles | background map | ODbL data, attribution |

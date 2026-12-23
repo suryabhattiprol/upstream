@@ -125,3 +125,26 @@ Results are reported as they come out. Nothing is retuned on the test years.
   drainage area limit) for this display. They are not fitted or tested.
 - Known limit: rain falling along a stretch can still make a flood look faster
   than water alone would travel, and dams with no USGS gauge are not detected.
+
+## The live readings and the hour slider (added December 23)
+
+These were added after the test above. Neither has been tested against a real
+flood as it happened; the flooding and rising screens were checked with made-up
+readings.
+
+- Readings come from the USGS Water Data API: the last 4 hours at each gauge. A
+  newest reading more than 3 hours old counts as no reading. A failed request is
+  shown as "could not check", never as calm.
+- Above flood level: at or over the National Weather Service flood height that
+  NOAA publishes for the gauge. These are used at 84 of the 116 gauges, only
+  where NOAA's observed height agreed with the USGS height within 0.3 ft.
+- Running high: at or over the Weather Service action height, or a flow the gauge
+  passes about 2 days in 100 (at least 500 cubic feet per second).
+- Rising: up 0.5 ft in about 3 hours, or flow up by half and by at least 100
+  cubic feet per second. These two limits are our own choice.
+- Warnings: active National Weather Service flood alerts for the point.
+- The slider replays quick past floods (the time at least 1 in 4 matched). A time
+  measured straight from the starting gauge is used where there is one; further
+  down, stretches are added together, which is rougher. Water is drawn moving at
+  a steady speed inside a stretch. It shows river reached, not flooded land, and
+  it is not a forecast.
